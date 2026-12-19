@@ -1,8 +1,8 @@
 # ASCII Christmas — a shareable holiday card
 
 An animated 3D ASCII Christmas tree that grows, lights up and spins in the snow —
-plus a little card maker. Write a wish, get a link, and whoever opens it sees
-your note above the tree.
+plus a little card maker. Write a wish, get a short private link, and whoever
+opens it gets a clean little greeting card with your note beside the tree.
 
 **Live (Cloudflare Worker):** https://merry-christmas.wert-coder.workers.dev
 **Mirror (GitHub Pages):** https://wert-coder.github.io/merry-christmas/
@@ -13,32 +13,29 @@ your note above the tree.
   the tree grows tier by tier, strings its lights, hangs baubles, snaps on a
   gold star, then wipes in `MERRY CHRISTMAS` and starts again.
 - **The card maker** — fill in *To*, *From* and a wish (or pick one of the
-  preset wishes), then create a share link. There's a live preview beside the
+  preset wishes) and create a share link. There's a live preview beside the
   form, and one tap copies or shares the link.
-- **Personalized links** — the wish travels in the URL:
-  `?to=Maya&from=Anup&msg=Merry%20Christmas%21`
-  The recipient's page shows “Dear Maya,”, the message and “— Anup”, and the
-  terminal title changes to `for-maya.ascii`.
-- **Custom link previews** — the Cloudflare Worker reads those params and
-  injects them into `<title>`, `description` and the Open Graph tags, so
-  WhatsApp / iMessage / Discord previews say *“A Christmas wish for Maya”*
-  with the wish as the description.
+- **Short private links** — a card is saved in Cloudflare KV under a random
+  10-character id and shared as `https://…/c/<id>`. The URL doesn't contain
+  the names or the message. Cards expire after a year.
+- **A clean recipient view** — the shared page is just the card: “Dear Maya,”,
+  your message, “— Anup”, the tree, and a *Send one back* button. The
+  explainer, composer, technical details and footer links are hidden for
+  recipients; the composer only appears if they choose to send one back.
+- **Custom link previews** — the Worker reads the saved card and injects the
+  recipient's name and wish into `<title>`, description and the Open Graph /
+  Twitter tags, so WhatsApp / iMessage / Discord previews say
+  *“A Christmas wish for Maya”* with the wish as the description.
 - **A proper social image** — `og.jpg` (1200×630) for large preview cards.
-- **Private by default** — no accounts, no database, no analytics. The message
-  lives in the link; personalized pages are served with `noindex` and
-  `Cache-Control: no-store`.
+- **Quiet by default** — no accounts, no analytics, no public listing.
+  Personalized pages are served with `noindex, nofollow` and
+  `Cache-Control: no-store`; messages sit in KV and are readable by anyone
+  who has the link.
 
-## URL format
+### Legacy query links
 
-| param | meaning | limit |
-| --- | --- | --- |
-| `to` | recipient's name | 40 chars in the composer |
-| `from` | sender's name | 40 chars in the composer |
-| `msg` | the wish | 240 chars in the composer |
-
-All params are optional. A link with only `to` still shows a card; a link with
-only `msg` shows “Dear you,”. The Worker caps what it reads from the URL and
-escapes everything before putting it in HTML.
+The earlier `?to=…&from=…&msg=…` links still work; the Worker reads those
+params and the page renders them as a card. New links use `/c/<id>`.
 
 ## Run locally
 
@@ -48,33 +45,49 @@ npx wrangler dev
 # open http://localhost:8787
 ```
 
-Or open `index.html` directly in a browser — the animation and card view work
-from `file://`; only the copy/share helpers fall back to a prompt.
+Wrangler simulates the KV namespace locally, so creating and opening short
+links works without deploying.
+
+Opening `index.html` directly also works for the animation and legacy query
+cards; short links fall back to a query link if the API can't be reached.
 
 ## Deploy
 
 ```sh
+npx wrangler kv namespace create CARDS   # once; put the id in wrangler.jsonc
 npx wrangler deploy
 ```
 
 The Worker bundles `index.html` and `og.jpg` as modules (see the `rules` in
-`wrangler.jsonc`), so there is no static-assets bucket or build step. The
-Worker handles `/`, `/og.jpg`, `/robots.txt` and returns 404 for anything else.
+`wrangler.jsonc`), so there is no static-assets bucket or build step.
+
+Routes handled by `worker.js`:
+
+| route | what it does |
+| --- | --- |
+| `GET /` | the page; injects meta from a legacy `?to`/`msg` link if present |
+| `POST /api/cards` | validates `{to, from, msg}`, stores the card in KV, returns `{id, url}` |
+| `GET /c/<id>` | renders the card with its saved wish and personalized meta |
+| `GET /og.jpg` | 1200×630 social preview image |
+| `GET /robots.txt` | allows the landing page, disallows `/c/` and `/api/` |
 
 ## Files
 
 | file | role |
 | --- | --- |
-| `index.html` | the whole card: animation, layout, composer, personalization |
-| `worker.js` | Cloudflare Worker: serves the page, injects per-link meta tags, serves the OG image |
-| `wrangler.jsonc` | Worker config and text/data module rules |
+| `index.html` | the whole card: animation, landing page, composer, recipient view |
+| `worker.js` | Cloudflare Worker: cards API, short links, meta injection, KV reads |
+| `wrangler.jsonc` | Worker config, KV binding `CARDS`, text/data module rules |
 | `og.jpg` | 1200×630 social preview image |
+| `README.md` | this file |
 
 ## Notes
 
 - The animation JavaScript is unchanged from the original single-file piece;
-  the landing page, composer and personalization were added around it.
-- The Worker is the canonical share target. The GitHub Pages mirror is a
-  fallback; links generated there still point at the Worker so previews work.
+  the landing page, composer, recipient card view and personalization were
+  added around it.
+- The Worker is the canonical share target. Links generated from the GitHub
+  Pages mirror are created through the Worker API too, so they're short and
+  carry proper previews.
 - The tree is drawn live at 60 fps in the browser — no video, no images, one
   HTML file. The only image is the static social preview.

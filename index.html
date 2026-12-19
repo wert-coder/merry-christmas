@@ -15,6 +15,8 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="An ASCII Christmas tree glowing in a snowy night sky beside the words Merry Christmas.">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="ASCII Christmas Tree 🎄">
+<meta name="twitter:description" content="A little Christmas card made of text characters. Watch it grow, light up and spin — then send one with your own wish.">
 <meta name="theme-color" content="#05090d">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎄</text></svg>">
 <style>
@@ -234,6 +236,51 @@ footer a:hover{color:var(--ink)}
   .create{padding-left:18px;padding-right:18px}
   .wish{padding:18px 18px 16px}
 }
+/* ---------- recipient view: a card, not a landing page ---------- */
+.t-card{display:none}
+.is-card .top nav{display:none}
+.is-card .create,.is-card .behind{display:none}
+.is-card.replying .create{display:block}
+.is-card .hero{
+  grid-template-columns:minmax(0,1.04fr) minmax(0,.96fr);min-height:0;
+  padding-top:clamp(16px,3.5vw,48px);padding-bottom:clamp(32px,5vw,64px);
+}
+.is-card .eyebrow{margin-bottom:22px;letter-spacing:.22em}
+.is-card h1{font-size:clamp(2.7rem,5.6vw,4.8rem);margin-bottom:24px}
+.is-card h1 em{display:inline;padding-right:0}
+.is-card .t-default{display:none}
+.is-card .t-card{display:block}
+.is-card .wish{max-width:33em;margin:0 0 26px;padding:0;border:0;background:none;box-shadow:none}
+.is-card .wish::before{display:none}
+.is-card .wish-to{display:none}
+.is-card .wish blockquote{margin:0 0 18px;font-size:clamp(1.24rem,1.9vw,1.5rem);line-height:1.62;color:#f6eedd}
+.is-card .wish-from{font-size:11px;letter-spacing:.16em;color:#b9c9d1}
+.is-card .wish-from span{color:#f0f6f8}
+.is-card .actions{margin-bottom:16px}
+.is-card #replay{background:rgba(255,255,255,.03);color:var(--ink);border-color:rgba(223,233,243,.17);font-weight:400;box-shadow:none}
+.is-card #replay:hover{background:rgba(255,255,255,.07);border-color:rgba(223,233,243,.32);filter:none}
+.is-card #makeOwn{background:linear-gradient(180deg,#ffe3aa,#f2be6c);color:#1b1204;border-color:transparent;font-weight:600;box-shadow:0 14px 34px -12px rgba(255,186,86,.55)}
+.is-card #makeOwn:hover{filter:brightness(1.05);background:linear-gradient(180deg,#ffe9b9,#f5c678)}
+.is-card .hint{color:#6f8792}
+.is-card .bg{
+  background:
+    radial-gradient(760px 560px at 76% 8%,rgba(56,104,96,.34),transparent 66%),
+    radial-gradient(900px 640px at 8% 92%,rgba(28,66,70,.32),transparent 70%),
+    radial-gradient(680px 480px at 52% 62%,rgba(255,172,84,.11),transparent 72%),
+    linear-gradient(180deg,#04080b 0%,#081319 55%,#050b0f 100%);
+}
+.is-card .stage{box-shadow:0 46px 100px -32px rgba(0,0,0,.92),0 0 0 1px rgba(255,255,255,.02) inset,0 0 130px -30px rgba(255,178,88,.34)}
+.is-card footer{border-top-color:rgba(255,210,125,.12);color:#5e7681}
+.is-card .footer-links{display:none}
+@media (max-width:920px){
+  .is-card .hero{grid-template-columns:1fr;gap:30px}
+  .is-card .stage{order:2}
+  .is-card .copy{max-width:none}
+}
+@media (max-width:560px){
+  .is-card .hero{padding-top:10px}
+  .is-card h1{font-size:clamp(2.4rem,9vw,3.2rem)}
+}
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
   .btn,.btn:hover{transform:none}
@@ -257,13 +304,16 @@ footer a:hover{color:var(--ink)}
   <section class="hero">
     <div class="copy">
       <p class="eyebrow" id="eyebrow">A little holiday card · 2026</p>
-      <h1>Merry <em>Christmas</em></h1>
+      <h1>
+        <span class="t-default">Merry <em>Christmas</em></span>
+        <span class="t-card">Dear <em id="helloName">you</em>,</span>
+      </h1>
       <div class="wish" id="wish" hidden>
         <p class="wish-to">Dear <span id="wishTo">you</span>,</p>
         <blockquote id="wishMsg"></blockquote>
         <p class="wish-from" id="wishFromLine">— <span id="wishFrom"></span></p>
       </div>
-      <p class="lede" id="lede">I made you a tree out of text characters. No photos, no video, no images — it grows from a snowcap, strings its own lights, spins in the falling snow, and says the rest itself. Give it half a minute.</p>
+      <p class="lede" id="lede">A little tree drawn entirely in text characters. It grows from a snowcap, strings its own lights, spins in the falling snow — and says the rest itself. Give it half a minute.</p>
       <div class="actions">
         <button class="btn primary" id="replay" type="button">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>
@@ -295,7 +345,7 @@ footer a:hover{color:var(--ink)}
     <div class="create-head">
       <p class="eyebrow">Make someone's night</p>
       <h2>Send your own card</h2>
-      <p class="sub">Write a wish, get a link. The message travels inside the link — no accounts, no database, nothing public. Whoever opens it sees the tree grow with your note above it.</p>
+      <p class="sub">Write a wish and get a short, private link. Whoever opens it sees your note beside the tree — no account, no app, nothing to install.</p>
     </div>
 
     <div class="composer">
@@ -313,7 +363,7 @@ footer a:hover{color:var(--ink)}
         </div>
         <div class="form-foot">
           <span class="count" id="count">0 / 240</span>
-          <button class="btn primary" type="submit">Create share link</button>
+          <button class="btn primary" id="submitBtn" type="submit">Create share link</button>
         </div>
       </form>
 
@@ -324,7 +374,7 @@ footer a:hover{color:var(--ink)}
           <p class="preview-msg" id="pvMsg">Your wish shows up here…</p>
           <p class="preview-from" id="pvFrom">— someone</p>
         </div>
-        <p class="preview-note">This is what they'll see above the tree.</p>
+        <p class="preview-note">This is the card they'll open.</p>
       </aside>
     </div>
 
@@ -335,7 +385,7 @@ footer a:hover{color:var(--ink)}
       <button class="btn" id="shareCard" type="button">Share</button>
       <a class="btn" id="openCard" href="#" target="_blank" rel="noopener">Open</a>
     </div>
-    <p class="privacy">Your wish lives in the link itself. No accounts, no database — just a URL you can send to anyone.</p>
+    <p class="privacy">Your wish is saved behind a short, private link — no accounts, no public feed. Only people with the link can open it, and cards rest after a year.</p>
   </section>
 
   <section class="behind" id="how">
@@ -376,8 +426,8 @@ footer a:hover{color:var(--ink)}
 </main>
 
 <footer>
-  <span>An ASCII Christmas tree · drawn with text characters &amp; canvas.</span>
-  <span>December 2026 · <a href="#create">make a card</a> · <a href="https://github.com/wert-coder/merry-christmas" target="_blank" rel="noopener">source</a></span>
+  <span id="footNote">An ASCII Christmas tree · drawn with text characters &amp; canvas.</span>
+  <span class="footer-links">December 2026 · <a href="#create">make a card</a> · <a href="https://github.com/wert-coder/merry-christmas" target="_blank" rel="noopener">source</a></span>
 </footer>
 
 <div id="toast" role="status" aria-live="polite"></div>
@@ -590,13 +640,21 @@ build();requestAnimationFrame(frame);
   function slug(s){
     return oneLine(s).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,24);
   }
+  function tidy(s,max){
+    if(s==null)return '';
+    return String(s)
+      .replace(/\r\n?/g,'\n')
+      .replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g,' ')
+      .replace(/[ \t]+/g,' ')
+      .replace(/\n{3,}/g,'\n\n')
+      .trim()
+      .slice(0,max);
+  }
   var LIMITS={to:80,from:80,msg:600};
   function getParam(name){
     var v;
     try{v=new URLSearchParams(location.search).get(name)}catch(e){v=null}
-    if(!v)return '';
-    v=v.replace(/[\u0000-\u001f\u007f]/g,' ').replace(/[ \t]+/g,' ').trim();
-    return v.slice(0,LIMITS[name]||100);
+    return tidy(v,LIMITS[name]||100);
   }
   function setMeta(name,content){
     var m=document.querySelector('meta[name="'+name+'"]');
@@ -610,7 +668,8 @@ build();requestAnimationFrame(frame);
   var el={
     eyebrow:$('eyebrow'),lede:$('lede'),wish:$('wish'),wishTo:$('wishTo'),
     wishMsg:$('wishMsg'),wishFromLine:$('wishFromLine'),wishFrom:$('wishFrom'),
-    hint:$('hint'),barName:$('barName'),makeOwn:$('makeOwn'),share:$('share'),replay:$('replay')
+    helloName:$('helloName'),hint:$('hint'),barName:$('barName'),makeOwn:$('makeOwn'),
+    share:$('share'),replay:$('replay'),footNote:$('footNote')
   };
 
   function applyCard(to,from,msg){
@@ -624,38 +683,51 @@ build();requestAnimationFrame(frame);
       el.barName.textContent='tree.ascii';
       el.makeOwn.textContent='Make your own';
       el.makeOwn.dataset.reply='';
+      el.footNote.textContent='An ASCII Christmas tree · drawn with text characters & canvas.';
       document.title='ASCII Christmas Tree 🎄';
       setMeta('description','A little Christmas card made of text characters — watch a 3D ASCII tree grow, light up and spin in the snow. Send one with your own wish.');
       return;
     }
-    var fallback='Merry Christmas — may your day be warm, bright, and full of the people you love.';
-    var text=msg||fallback;
+    var text=msg||'Merry Christmas — may your day be warm, bright, and full of the people you love.';
     el.wish.hidden=false;
     el.lede.hidden=true;
+    el.helloName.textContent=to||'you';
     el.wishTo.textContent=to||'you';
     el.wishMsg.textContent=text;
     el.wishFromLine.hidden=!from;
     el.wishFrom.textContent=from||'';
-    el.eyebrow.textContent=to?'A Christmas card for '+to+' · 2026':'A Christmas card for you · 2026';
-    el.hint.textContent=(to?'Made for '+to:'Made for you')+' · tap the tree to replay';
-    var s=slug(to||'you');
-    el.barName.textContent='for-'+(s||'you')+'.ascii';
+    el.eyebrow.textContent='A Christmas card · 2026';
+    el.hint.textContent='Tap the tree any time to watch it again.';
+    el.barName.textContent='for-'+(slug(to||'you')||'you')+'.ascii';
     el.makeOwn.textContent=from?'Send one back':'Make your own';
     el.makeOwn.dataset.reply=from||'';
+    el.footNote.textContent='Made with a little code and a lot of warmth.';
     var t=to?'A Christmas wish for '+to+' 🎄':'A Christmas wish 🎄';
     document.title=t;
     var desc=oneLine(text).slice(0,200);
     setMeta('description',desc);
     setOg('og:title',t);
     setOg('og:description',desc);
+    setMeta('twitter:title',t);
+    setMeta('twitter:description',desc);
   }
 
-  var to0=getParam('to'),from0=getParam('from'),msg0=getParam('msg');
-  applyCard(to0,from0,msg0);
+  function readCard(){
+    var tag=document.getElementById('cardData'),data=null;
+    if(tag){try{data=JSON.parse(tag.textContent||tag.innerHTML)}catch(e){data=null}}
+    if(data&&(data.to||data.msg)){
+      return {to:tidy(data.to,LIMITS.to),from:tidy(data.from,LIMITS.from),msg:tidy(data.msg,LIMITS.msg)};
+    }
+    return {to:getParam('to'),from:getParam('from'),msg:getParam('msg')};
+  }
+
+  var card=readCard();
+  applyCard(card.to,card.from,card.msg);
 
   var form=$('cardForm'),toI=$('to'),fromI=$('from'),msgI=$('msg'),count=$('count');
   var pvTo=$('pvTo'),pvMsg=$('pvMsg'),pvFrom=$('pvFrom');
   var result=$('result'),cardUrl=$('cardUrl'),copyBtn=$('copyCard'),shareBtn=$('shareCard'),openCard=$('openCard');
+  var submitBtn=$('submitBtn'),creating=false;
 
   function syncPreview(){
     var to=toI.value.trim(),from=fromI.value.trim(),msg=msgI.value.trim();
@@ -678,22 +750,53 @@ build();requestAnimationFrame(frame);
 
   var WORKER_BASE='https://merry-christmas.wert-coder.workers.dev/';
   function onPages(){return /\.github\.io$/.test(location.hostname)}
+  function homeUrl(){
+    var u;
+    if(onPages()){u=new URL(WORKER_BASE)}
+    else{
+      u=new URL(location.href);
+      if(/^\/c\//.test(u.pathname))u.pathname='/';
+    }
+    u.search='';u.hash='';
+    return u.toString();
+  }
+  function buildUrl(to,from,msg){
+    var u=new URL(homeUrl());
+    if(to)u.searchParams.set('to',to);
+    if(from)u.searchParams.set('from',from);
+    if(msg)u.searchParams.set('msg',msg);
+    return u.toString();
+  }
+  function apiUrl(){
+    if(onPages()||location.protocol==='file:')return WORKER_BASE+'api/cards';
+    if(/^\/c\//.test(location.pathname))return WORKER_BASE+'api/cards';
+    return new URL('/api/cards',location.href).toString();
+  }
+  function postCard(base,to,from,msg){
+    return fetch(base,{
+      method:'POST',
+      headers:{'content-type':'application/json'},
+      body:JSON.stringify({to:to,from:from,msg:msg})
+    }).then(function(r){
+      if(!r.ok)throw new Error('HTTP '+r.status);
+      return r.json();
+    }).then(function(d){
+      if(!d||typeof d.url!=='string'||!/^https?:\/\//.test(d.url))throw new Error('bad response');
+      return d.url;
+    });
+  }
+  function createShortLink(to,from,msg){
+    var local=apiUrl(),hosted=WORKER_BASE+'api/cards';
+    return postCard(local,to,from,msg).catch(function(err){
+      if(local===hosted)throw err;
+      return postCard(hosted,to,from,msg);
+    });
+  }
   function currentShareUrl(){
     var u;
     if(onPages()){u=new URL(WORKER_BASE);u.search=location.search}
     else{u=new URL(location.href)}
     u.hash='';
-    return u.toString();
-  }
-  function buildUrl(to,from,msg){
-    var u;
-    if(onPages()){u=new URL(WORKER_BASE)}
-    else{u=new URL(location.href)}
-    u.hash='';
-    u.search='';
-    if(to)u.searchParams.set('to',to);
-    if(from)u.searchParams.set('from',from);
-    if(msg)u.searchParams.set('msg',msg);
     return u.toString();
   }
 
@@ -730,18 +833,32 @@ build();requestAnimationFrame(frame);
 
   form.addEventListener('submit',function(e){
     e.preventDefault();
+    if(creating)return;
     var to=toI.value.trim().slice(0,40),from=fromI.value.trim().slice(0,40),msg=msgI.value.trim();
     if(!msg){msgI.focus();toast('Write a wish first 🎄');return}
-    var url=buildUrl(to,from,msg);
-    cardUrl.value=url;
-    openCard.href=url;
-    result.hidden=false;
-    try{history.replaceState(null,'',url)}catch(err){}
-    applyCard(to,from,msg);
-    cardUrl.focus();
-    cardUrl.select();
-    copyText(url).then(function(ok){
-      toast(ok?'Link created & copied — send it 🎄':'Link created — copy it below');
+    creating=true;
+    var label=submitBtn.textContent;
+    submitBtn.disabled=true;
+    submitBtn.textContent='Wrapping it up…';
+    function done(url){
+      cardUrl.value=url;
+      openCard.href=url;
+      result.hidden=false;
+      cardUrl.focus();
+      cardUrl.select();
+      try{result.scrollIntoView({behavior:'smooth',block:'nearest'})}catch(err){}
+      copyText(url).then(function(ok){
+        toast(ok?'Card created & link copied 🎄':'Card created — copy the link below');
+      });
+    }
+    createShortLink(to,from,msg).then(function(url){
+      done(url);
+    }).catch(function(){
+      done(buildUrl(to,from,msg));
+    }).then(function(){
+      creating=false;
+      submitBtn.disabled=false;
+      submitBtn.textContent=label;
     });
   });
 
@@ -763,8 +880,19 @@ build();requestAnimationFrame(frame);
     if(r.top<0||r.bottom>innerHeight)cv.scrollIntoView({behavior:'smooth',block:'center'});
     cv.click();
   });
-  el.makeOwn.addEventListener('click',function(){
+  el.makeOwn.addEventListener('click',function(e){
     var reply=el.makeOwn.dataset.reply||'';
+    if(document.body.classList.contains('is-card')){
+      e.preventDefault();
+      document.body.classList.add('replying');
+      if(reply){toI.value=reply.slice(0,40);syncPreview()}
+      setTimeout(function(){
+        var sec=$('create');
+        if(sec&&sec.scrollIntoView)sec.scrollIntoView({behavior:'smooth',block:'start'});
+        (reply?msgI:toI).focus({preventScroll:true});
+      },40);
+      return;
+    }
     if(reply){
       toI.value=reply.slice(0,40);
       syncPreview();
