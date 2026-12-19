@@ -4,13 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>ASCII Christmas Tree 🎄</title>
-<meta name="description" content="A little Christmas card made of text characters — watch a 3D ASCII tree grow, light up and spin in the snow. No images, no video, just one HTML file.">
+<meta name="description" content="A little Christmas card made of text characters — watch a 3D ASCII tree grow, light up and spin in the snow. Send one with your own wish.">
 <meta property="og:title" content="ASCII Christmas Tree 🎄">
-<meta property="og:description" content="A little Christmas card made of text characters. Watch it grow, light up and spin — then it says the rest. Tap to replay.">
+<meta property="og:description" content="A little Christmas card made of text characters. Watch it grow, light up and spin — then send one with your own wish.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://wert-coder.github.io/merry-christmas/">
 <link rel="canonical" href="https://wert-coder.github.io/merry-christmas/">
-<meta name="twitter:card" content="summary">
+<meta property="og:image" content="https://wert-coder.github.io/merry-christmas/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="An ASCII Christmas tree glowing in a snowy night sky beside the words Merry Christmas.">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#05090d">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎄</text></svg>">
 <style>
@@ -22,6 +26,7 @@
   --maxw:1160px;
 }
 *{box-sizing:border-box}
+[hidden]{display:none!important}
 html{scroll-behavior:smooth}
 html,body{margin:0;background:var(--bg);color:var(--ink)}
 body{
@@ -57,8 +62,10 @@ body{
 .brand b{font-weight:600}
 .brand span{color:var(--gold);font-size:13px}
 .top nav{display:flex;align-items:center;gap:20px}
-.top nav a{color:var(--muted);text-decoration:none;font-size:11.5px;letter-spacing:.08em;transition:color .15s}
+.top nav a{color:var(--muted);text-decoration:none;font-size:11.5px;letter-spacing:.08em;transition:color .15s,border-color .15s,background .15s}
 .top nav a:hover{color:var(--ink)}
+.top nav a.nav-cta{color:var(--gold);border:1px solid rgba(255,210,125,.3);background:rgba(255,210,125,.05);padding:8px 14px;border-radius:999px;letter-spacing:.06em}
+.top nav a.nav-cta:hover{border-color:rgba(255,210,125,.55);background:rgba(255,210,125,.1)}
 .hero{
   max-width:var(--maxw);margin:0 auto;
   padding:clamp(10px,2.5vw,36px) clamp(20px,4vw,48px) clamp(44px,6vw,76px);
@@ -67,7 +74,7 @@ body{
   min-height:calc(100vh - 76px);
 }
 .eyebrow{margin:0 0 26px;display:flex;align-items:center;gap:12px;font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:var(--gold)}
-.eyebrow::before{content:"";width:28px;height:1px;background:var(--gold);opacity:.75}
+.eyebrow::before{content:"";width:28px;height:1px;background:var(--gold);opacity:.75;flex:none}
 h1{
   font-family:var(--serif);font-weight:400;margin:0 0 26px;
   font-size:clamp(3.1rem,6.6vw,5.6rem);line-height:.93;letter-spacing:-.02em;
@@ -75,7 +82,19 @@ h1{
 h1 em{display:block;font-style:italic;color:var(--gold);padding-right:.06em}
 .lede{font-family:var(--serif);font-size:clamp(1.06rem,1.45vw,1.22rem);line-height:1.66;color:#c5d4db;max-width:35em;margin:0 0 32px}
 .lede code{font-family:var(--mono);font-size:.78em;color:var(--gold);background:rgba(255,210,125,.08);border:1px solid rgba(255,210,125,.14);padding:2px 7px;border-radius:6px;letter-spacing:.02em}
-.actions{display:flex;flex-wrap:wrap;gap:12px;margin:0 0 20px}
+.wish{
+  position:relative;max-width:35em;margin:0 0 30px;padding:22px 24px 20px;
+  border:1px solid rgba(255,210,125,.22);border-radius:16px;
+  background:linear-gradient(180deg,rgba(255,210,125,.075),rgba(255,210,125,.018));
+  box-shadow:0 26px 64px -44px rgba(255,190,100,.55),0 0 0 1px rgba(255,255,255,.02) inset;
+}
+.wish::before{content:"";position:absolute;left:24px;top:0;width:46px;height:1px;background:linear-gradient(90deg,var(--gold),transparent)}
+.wish-to{margin:0 0 10px;font-family:var(--serif);font-style:italic;font-size:clamp(1.16rem,1.8vw,1.36rem);color:var(--gold)}
+.wish blockquote{margin:0 0 14px;font-family:var(--serif);font-size:clamp(1.16rem,1.9vw,1.42rem);line-height:1.55;color:#f1e9d8;white-space:pre-line;overflow-wrap:anywhere}
+.wish-from{margin:0;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.wish-from span{color:var(--ink)}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 20px}
+.actions .btn{padding:12px 18px;font-size:12px}
 .btn{
   font-family:var(--mono);font-size:12.5px;letter-spacing:.03em;
   display:inline-flex;align-items:center;gap:9px;padding:13px 21px;border-radius:999px;
@@ -98,12 +117,13 @@ h1 em{display:block;font-style:italic;color:var(--gold);padding-right:.06em}
   box-shadow:0 46px 100px -32px rgba(0,0,0,.92),0 0 0 1px rgba(255,255,255,.02) inset,0 0 110px -34px rgba(255,178,88,.28);
 }
 .bar{display:flex;align-items:center;gap:9px;padding:12px 15px;border-bottom:1px solid rgba(255,255,255,.06);background:rgba(255,255,255,.018);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim)}
-.dots{display:flex;gap:6px;margin-right:4px}
+.bar>span:nth-child(2){white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.dots{display:flex;gap:6px;margin-right:4px;flex:none}
 .dots i{width:9px;height:9px;border-radius:50%;display:block;background:#22323c}
 .dots i:nth-child(1){background:#5b3434}
 .dots i:nth-child(2){background:#5a4a2c}
 .dots i:nth-child(3){background:#2f4d3d}
-.bar .live{margin-left:auto;display:flex;align-items:center;gap:7px;color:var(--muted)}
+.bar .live{margin-left:auto;display:flex;align-items:center;gap:7px;color:var(--muted);flex:none}
 .bar .live i{width:6px;height:6px;border-radius:50%;background:#7fe3aa;box-shadow:0 0 9px #7fe3aa;animation:pulse 2.2s ease-in-out infinite}
 @keyframes pulse{50%{opacity:.3}}
 .screen{position:relative;aspect-ratio:2/3;background:#050b16}
@@ -120,6 +140,64 @@ h1 em{display:block;font-style:italic;color:var(--gold);padding-right:.06em}
 .step .t b{font-weight:400;color:var(--dim);letter-spacing:.06em}
 .step h3{font-family:var(--serif);font-weight:400;font-size:1.34rem;margin:0 0 8px;letter-spacing:-.01em}
 .step p{margin:0;font-size:11.8px;line-height:1.7;color:var(--muted)}
+.create{max-width:var(--maxw);margin:0 auto;padding:clamp(30px,5vw,56px) clamp(20px,4vw,48px) clamp(56px,7vw,84px);border-top:1px solid var(--line)}
+.create-head{max-width:44em}
+.create h2{font-family:var(--serif);font-weight:400;font-size:clamp(1.9rem,3.4vw,2.6rem);letter-spacing:-.01em;margin:0 0 12px}
+.create .sub{margin:0;color:var(--muted);font-size:12.5px;letter-spacing:.03em;line-height:1.75}
+.composer{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr);gap:clamp(18px,3vw,30px);margin-top:28px;align-items:start}
+.form{padding:clamp(18px,2.5vw,26px);border:1px solid var(--line);border-radius:18px;background:linear-gradient(180deg,rgba(255,255,255,.03),rgba(255,255,255,.008))}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.form label{display:block;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:0 0 14px}
+.form label:last-of-type{margin-bottom:16px}
+.form input,.form textarea{
+  display:block;width:100%;margin-top:7px;padding:12px 14px;border-radius:10px;
+  border:1px solid rgba(223,233,243,.14);background:rgba(3,8,12,.55);color:var(--ink);
+  font-family:var(--mono);font-size:13px;letter-spacing:.01em;outline:none;
+  transition:border-color .15s,box-shadow .15s;
+}
+.form input::placeholder,.form textarea::placeholder{color:#4f6772}
+.form input:focus,.form textarea:focus{border-color:rgba(255,210,125,.55);box-shadow:0 0 0 3px rgba(255,210,125,.1)}
+.form textarea{resize:vertical;min-height:112px;line-height:1.6}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 18px}
+.chip{
+  font-family:var(--mono);font-size:10.5px;letter-spacing:.02em;color:var(--muted);
+  padding:7px 11px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.02);
+  cursor:pointer;transition:color .15s,border-color .15s,background .15s;
+}
+.chip:hover{color:var(--ink);border-color:rgba(255,210,125,.35);background:rgba(255,210,125,.05)}
+.chip:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.form-foot{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.count{font-size:10.5px;letter-spacing:.08em;color:var(--dim)}
+.preview{position:relative}
+.preview-card{
+  position:relative;padding:32px 24px 26px;border-radius:18px;min-height:300px;
+  border:1px solid rgba(255,210,125,.18);
+  background:
+    radial-gradient(320px 220px at 50% 0%,rgba(255,190,100,.1),transparent 70%),
+    linear-gradient(180deg,#081019,#060c11);
+  box-shadow:0 30px 70px -40px rgba(0,0,0,.9),0 0 0 1px rgba(255,255,255,.02) inset;
+  display:flex;flex-direction:column;justify-content:center;
+}
+.preview-card::before{content:"✦";position:absolute;top:14px;left:50%;transform:translateX(-50%);color:var(--gold);font-size:12px;opacity:.8}
+.preview-tag{position:absolute;top:14px;right:14px;font-size:9px;letter-spacing:.18em;text-transform:uppercase;color:var(--dim)}
+.preview-to{margin:0 0 10px;font-family:var(--serif);font-style:italic;font-size:1.14rem;color:var(--gold);overflow-wrap:anywhere}
+.preview-msg{margin:0 0 14px;font-family:var(--serif);font-size:1.06rem;line-height:1.55;color:#e8e0cf;white-space:pre-line;overflow-wrap:anywhere}
+.preview-from{margin:0;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);overflow-wrap:anywhere}
+.preview-note{margin:12px 0 0;font-size:10.5px;color:var(--dim);letter-spacing:.03em;text-align:center}
+.result{
+  display:flex;flex-wrap:wrap;gap:9px;align-items:center;margin-top:18px;padding:14px;
+  border:1px solid rgba(255,210,125,.2);border-radius:14px;background:rgba(255,210,125,.04);
+}
+.result input{
+  flex:1 1 320px;min-width:0;padding:11px 13px;border-radius:9px;
+  border:1px solid rgba(223,233,243,.14);background:rgba(3,8,12,.6);color:#d9e7ee;
+  font-family:var(--mono);font-size:11.5px;outline:none;
+}
+.result input:focus{border-color:rgba(255,210,125,.55)}
+.result .btn{padding:10px 16px;font-size:11.5px}
+.privacy{margin:14px 0 0;font-size:10.5px;color:var(--dim);letter-spacing:.03em;line-height:1.6}
+.privacy code{font-family:var(--mono);font-size:.95em;color:var(--muted)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 footer{max-width:var(--maxw);margin:0 auto;padding:26px clamp(20px,4vw,48px) 36px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:10px 24px;justify-content:space-between;color:var(--dim);font-size:11px;letter-spacing:.04em;line-height:1.6}
 footer a{color:var(--muted);text-decoration:none;border-bottom:1px solid rgba(143,166,176,.3)}
 footer a:hover{color:var(--ink)}
@@ -128,7 +206,8 @@ footer a:hover{color:var(--ink)}
   background:#0d1a22;border:1px solid rgba(255,210,125,.3);color:var(--gold);
   font-size:12px;letter-spacing:.03em;padding:12px 18px;border-radius:999px;
   box-shadow:0 18px 40px -12px rgba(0,0,0,.8);opacity:0;pointer-events:none;
-  transition:opacity .22s ease,transform .22s ease;white-space:nowrap;
+  transition:opacity .22s ease,transform .22s ease;
+  max-width:calc(100vw - 32px);text-align:center;line-height:1.5;
 }
 #toast.show{opacity:1;transform:translate(-50%,0)}
 @media (max-width:920px){
@@ -136,6 +215,8 @@ footer a:hover{color:var(--ink)}
   .stage{justify-self:center;max-width:442px}
   .copy{max-width:560px}
   .steps{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .composer{grid-template-columns:1fr}
+  .preview-card{min-height:220px}
   .top nav a.hide-sm{display:none}
 }
 @media (max-width:560px){
@@ -148,6 +229,10 @@ footer a:hover{color:var(--ink)}
   .step .t{margin-bottom:14px}
   .behind-head{padding-top:30px}
   .bar{font-size:10px}
+  .row2{grid-template-columns:1fr}
+  .result .btn{flex:1}
+  .create{padding-left:18px;padding-right:18px}
+  .wish{padding:18px 18px 16px}
 }
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
@@ -160,19 +245,25 @@ footer a:hover{color:var(--ink)}
 <div class="bg" aria-hidden="true"></div>
 
 <header class="top">
-  <a class="brand" href="#"><span>✦</span><b>ASCII Christmas</b></a>
+  <a class="brand" href="./"><span>✦</span><b>ASCII Christmas</b></a>
   <nav>
+    <a class="nav-cta" href="#create">Create a card</a>
     <a class="hide-sm" href="#how">How it works</a>
-    <a href="https://github.com/wert-coder/merry-christmas" target="_blank" rel="noopener">Source ↗</a>
+    <a class="hide-sm" href="https://github.com/wert-coder/merry-christmas" target="_blank" rel="noopener">Source ↗</a>
   </nav>
 </header>
 
 <main>
   <section class="hero">
     <div class="copy">
-      <p class="eyebrow">A little holiday card · 2026</p>
+      <p class="eyebrow" id="eyebrow">A little holiday card · 2026</p>
       <h1>Merry <em>Christmas</em></h1>
-      <p class="lede">I made you a tree out of text characters. No photos, no video, no images — it grows from a snowcap, strings its own lights, spins in the falling snow, and says the rest itself. Give it half a minute.</p>
+      <div class="wish" id="wish" hidden>
+        <p class="wish-to">Dear <span id="wishTo">you</span>,</p>
+        <blockquote id="wishMsg"></blockquote>
+        <p class="wish-from" id="wishFromLine">— <span id="wishFrom"></span></p>
+      </div>
+      <p class="lede" id="lede">I made you a tree out of text characters. No photos, no video, no images — it grows from a snowcap, strings its own lights, spins in the falling snow, and says the rest itself. Give it half a minute.</p>
       <div class="actions">
         <button class="btn primary" id="replay" type="button">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>
@@ -180,16 +271,17 @@ footer a:hover{color:var(--ink)}
         </button>
         <button class="btn" id="share" type="button">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>
-          Copy link
+          Share this card
         </button>
+        <a class="btn" id="makeOwn" href="#create">Make your own</a>
       </div>
-      <p class="hint">27-second loop · tap the tree any time to restart it. Best with sound off and curiosity on.</p>
+      <p class="hint" id="hint">27-second loop · tap the tree any time to restart it. Best with sound off and curiosity on.</p>
     </div>
 
     <div class="stage">
       <div class="bar">
         <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
-        <span>tree.ascii</span>
+        <span id="barName">tree.ascii</span>
         <span class="live"><i></i>live</span>
       </div>
       <div class="screen">
@@ -197,6 +289,53 @@ footer a:hover{color:var(--ink)}
         <noscript><p style="padding:24px;color:#91a7b1;font-size:12px;line-height:1.7">This card is drawn live with JavaScript — enable it to watch the tree grow.</p></noscript>
       </div>
     </div>
+  </section>
+
+  <section class="create" id="create">
+    <div class="create-head">
+      <p class="eyebrow">Make someone's night</p>
+      <h2>Send your own card</h2>
+      <p class="sub">Write a wish, get a link. The message travels inside the link — no accounts, no database, nothing public. Whoever opens it sees the tree grow with your note above it.</p>
+    </div>
+
+    <div class="composer">
+      <form class="form" id="cardForm" autocomplete="off">
+        <div class="row2">
+          <label for="to">To<input id="to" name="to" maxlength="40" placeholder="Their name" spellcheck="false"></label>
+          <label for="from">From<input id="from" name="from" maxlength="40" placeholder="Your name" spellcheck="false"></label>
+        </div>
+        <label for="msg">Your wish<textarea id="msg" name="msg" maxlength="240" rows="4" placeholder="Wishing you a Christmas full of warm light, good food, and the people you love…"></textarea></label>
+        <div class="chips" aria-label="Wish ideas">
+          <button type="button" class="chip" data-wish="Wishing you a warm, quiet Christmas and a year that treats you kindly.">warm &amp; quiet</button>
+          <button type="button" class="chip" data-wish="May your days be merry, your cocoa be hot, and your Wi-Fi be strong.">merry &amp; cosy</button>
+          <button type="button" class="chip" data-wish="Here's to twinkling lights, long naps, and people who feel like home.">lights &amp; naps</button>
+          <button type="button" class="chip" data-wish="Merry Christmas! Thanks for being one of my favourite humans.">favourite human</button>
+        </div>
+        <div class="form-foot">
+          <span class="count" id="count">0 / 240</span>
+          <button class="btn primary" type="submit">Create share link</button>
+        </div>
+      </form>
+
+      <aside class="preview" aria-label="Card preview">
+        <div class="preview-card">
+          <span class="preview-tag">preview</span>
+          <p class="preview-to" id="pvTo">Dear you,</p>
+          <p class="preview-msg" id="pvMsg">Your wish shows up here…</p>
+          <p class="preview-from" id="pvFrom">— someone</p>
+        </div>
+        <p class="preview-note">This is what they'll see above the tree.</p>
+      </aside>
+    </div>
+
+    <div class="result" id="result" hidden>
+      <label class="sr-only" for="cardUrl">Your share link</label>
+      <input id="cardUrl" readonly>
+      <button class="btn primary" id="copyCard" type="button">Copy link</button>
+      <button class="btn" id="shareCard" type="button">Share</button>
+      <a class="btn" id="openCard" href="#" target="_blank" rel="noopener">Open</a>
+    </div>
+    <p class="privacy">Your wish lives in the link itself. Nothing is stored on a server, and the link works for anyone you send it to.</p>
   </section>
 
   <section class="behind" id="how">
@@ -238,7 +377,7 @@ footer a:hover{color:var(--ink)}
 
 <footer>
   <span>An ASCII Christmas tree · drawn with text characters &amp; canvas.</span>
-  <span>December 2026 · <a href="https://github.com/wert-coder/merry-christmas" target="_blank" rel="noopener">source</a></span>
+  <span>December 2026 · <a href="#create">make a card</a> · <a href="https://github.com/wert-coder/merry-christmas" target="_blank" rel="noopener">source</a></span>
 </footer>
 
 <div id="toast" role="status" aria-live="polite"></div>
@@ -439,39 +578,197 @@ build();requestAnimationFrame(frame);
 </script>
 <script>
 (function(){
-  var cv=document.getElementById('cv');
-  var toastEl=document.getElementById('toast');
-  var toastTimer=0;
+  var $=function(id){return document.getElementById(id)};
+  var toastEl=$('toast'),toastTimer=0;
   function toast(msg){
     toastEl.textContent=msg;
     toastEl.classList.add('show');
     clearTimeout(toastTimer);
-    toastTimer=setTimeout(function(){toastEl.classList.remove('show')},2600);
+    toastTimer=setTimeout(function(){toastEl.classList.remove('show')},3400);
   }
-  document.getElementById('replay').addEventListener('click',function(){
+  function oneLine(s){return String(s).replace(/\s+/g,' ').trim()}
+  function slug(s){
+    return oneLine(s).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,24);
+  }
+  var LIMITS={to:80,from:80,msg:600};
+  function getParam(name){
+    var v;
+    try{v=new URLSearchParams(location.search).get(name)}catch(e){v=null}
+    if(!v)return '';
+    v=v.replace(/[\u0000-\u001f\u007f]/g,' ').replace(/[ \t]+/g,' ').trim();
+    return v.slice(0,LIMITS[name]||100);
+  }
+  function setMeta(name,content){
+    var m=document.querySelector('meta[name="'+name+'"]');
+    if(m)m.setAttribute('content',content);
+  }
+  function setOg(prop,content){
+    var m=document.querySelector('meta[property="'+prop+'"]');
+    if(m)m.setAttribute('content',content);
+  }
+
+  var el={
+    eyebrow:$('eyebrow'),lede:$('lede'),wish:$('wish'),wishTo:$('wishTo'),
+    wishMsg:$('wishMsg'),wishFromLine:$('wishFromLine'),wishFrom:$('wishFrom'),
+    hint:$('hint'),barName:$('barName'),makeOwn:$('makeOwn'),share:$('share'),replay:$('replay')
+  };
+
+  function applyCard(to,from,msg){
+    var has=!!(to||msg);
+    document.body.classList.toggle('is-card',has);
+    if(!has){
+      el.wish.hidden=true;
+      el.lede.hidden=false;
+      el.eyebrow.textContent='A little holiday card · 2026';
+      el.hint.textContent='27-second loop · tap the tree any time to restart it. Best with sound off and curiosity on.';
+      el.barName.textContent='tree.ascii';
+      el.makeOwn.textContent='Make your own';
+      el.makeOwn.dataset.reply='';
+      document.title='ASCII Christmas Tree 🎄';
+      setMeta('description','A little Christmas card made of text characters — watch a 3D ASCII tree grow, light up and spin in the snow. Send one with your own wish.');
+      return;
+    }
+    var fallback='Merry Christmas — may your day be warm, bright, and full of the people you love.';
+    var text=msg||fallback;
+    el.wish.hidden=false;
+    el.lede.hidden=true;
+    el.wishTo.textContent=to||'you';
+    el.wishMsg.textContent=text;
+    el.wishFromLine.hidden=!from;
+    el.wishFrom.textContent=from||'';
+    el.eyebrow.textContent=to?'A Christmas card for '+to+' · 2026':'A Christmas card for you · 2026';
+    el.hint.textContent=(to?'Made for '+to:'Made for you')+' · tap the tree to replay';
+    var s=slug(to||'you');
+    el.barName.textContent='for-'+(s||'you')+'.ascii';
+    el.makeOwn.textContent=from?'Send one back':'Make your own';
+    el.makeOwn.dataset.reply=from||'';
+    var t=to?'A Christmas wish for '+to+' 🎄':'A Christmas wish 🎄';
+    document.title=t;
+    var desc=oneLine(text).slice(0,200);
+    setMeta('description',desc);
+    setOg('og:title',t);
+    setOg('og:description',desc);
+  }
+
+  var to0=getParam('to'),from0=getParam('from'),msg0=getParam('msg');
+  applyCard(to0,from0,msg0);
+
+  var form=$('cardForm'),toI=$('to'),fromI=$('from'),msgI=$('msg'),count=$('count');
+  var pvTo=$('pvTo'),pvMsg=$('pvMsg'),pvFrom=$('pvFrom');
+  var result=$('result'),cardUrl=$('cardUrl'),copyBtn=$('copyCard'),shareBtn=$('shareCard'),openCard=$('openCard');
+
+  function syncPreview(){
+    var to=toI.value.trim(),from=fromI.value.trim(),msg=msgI.value.trim();
+    pvTo.textContent='Dear '+(to||'you')+',';
+    pvMsg.textContent=msg||'Your wish shows up here…';
+    pvFrom.textContent=from?'— '+from:'— someone';
+    pvFrom.style.opacity=from?'1':'.55';
+    count.textContent=msg.length+' / 240';
+  }
+  [toI,fromI,msgI].forEach(function(i){i.addEventListener('input',syncPreview)});
+  syncPreview();
+
+  Array.prototype.forEach.call(document.querySelectorAll('.chip'),function(chip){
+    chip.addEventListener('click',function(){
+      msgI.value=chip.getAttribute('data-wish')||chip.textContent.trim();
+      msgI.focus();
+      syncPreview();
+    });
+  });
+
+  var WORKER_BASE='https://merry-christmas.wert-coder.workers.dev/';
+  function onPages(){return /\.github\.io$/.test(location.hostname)}
+  function currentShareUrl(){
+    var u;
+    if(onPages()){u=new URL(WORKER_BASE);u.search=location.search}
+    else{u=new URL(location.href)}
+    u.hash='';
+    return u.toString();
+  }
+  function buildUrl(to,from,msg){
+    var u;
+    if(onPages()){u=new URL(WORKER_BASE)}
+    else{u=new URL(location.href)}
+    u.hash='';
+    u.search='';
+    if(to)u.searchParams.set('to',to);
+    if(from)u.searchParams.set('from',from);
+    if(msg)u.searchParams.set('msg',msg);
+    return u.toString();
+  }
+
+  function legacyCopy(text){
+    var ta=document.createElement('textarea');
+    ta.value=text;
+    ta.setAttribute('readonly','');
+    ta.style.position='fixed';
+    ta.style.top='-1000px';
+    ta.style.opacity='0';
+    document.body.appendChild(ta);
+    ta.select();
+    var ok=false;
+    try{ok=document.execCommand('copy')}catch(e){}
+    document.body.removeChild(ta);
+    if(!ok){try{window.prompt('Copy this link:',text)}catch(e){}}
+    return ok;
+  }
+  function copyText(text){
+    if(navigator.clipboard&&window.isSecureContext){
+      return navigator.clipboard.writeText(text).then(function(){return true},function(){return legacyCopy(text)});
+    }
+    return Promise.resolve(legacyCopy(text));
+  }
+  function shareLink(url,title,text){
+    if(navigator.share){
+      return navigator.share({title:title,text:text,url:url}).catch(function(err){
+        if(err&&err.name==='AbortError')return;
+        copyText(url).then(function(ok){if(ok)toast('Link copied — send it to someone 🎄')});
+      });
+    }
+    return copyText(url).then(function(ok){toast(ok?'Link copied — send it to someone 🎄':'Copy the link from the box')});
+  }
+
+  form.addEventListener('submit',function(e){
+    e.preventDefault();
+    var to=toI.value.trim().slice(0,40),from=fromI.value.trim().slice(0,40),msg=msgI.value.trim();
+    if(!msg){msgI.focus();toast('Write a wish first 🎄');return}
+    var url=buildUrl(to,from,msg);
+    cardUrl.value=url;
+    openCard.href=url;
+    result.hidden=false;
+    try{history.replaceState(null,'',url)}catch(err){}
+    applyCard(to,from,msg);
+    cardUrl.focus();
+    cardUrl.select();
+    copyText(url).then(function(ok){
+      toast(ok?'Link created & copied — send it 🎄':'Link created — copy it below');
+    });
+  });
+
+  copyBtn.addEventListener('click',function(){
+    if(!cardUrl.value)return;
+    copyText(cardUrl.value).then(function(ok){toast(ok?'Link copied 🎄':'Copy the link from the box')});
+  });
+  shareBtn.addEventListener('click',function(){
+    if(!cardUrl.value)return;
+    var to=toI.value.trim();
+    shareLink(cardUrl.value,to?'A Christmas wish for '+to+' 🎄':'A Christmas wish 🎄','A little Christmas card made of text characters 🎄');
+  });
+  el.share.addEventListener('click',function(){
+    shareLink(currentShareUrl(),document.title||'A Christmas wish 🎄','A little Christmas card made of text characters 🎄');
+  });
+  el.replay.addEventListener('click',function(){
+    var cv=document.getElementById('cv');
     var r=cv.getBoundingClientRect();
-    if(r.top<0||r.bottom>innerHeight){cv.scrollIntoView({behavior:'smooth',block:'center'})}
+    if(r.top<0||r.bottom>innerHeight)cv.scrollIntoView({behavior:'smooth',block:'center'});
     cv.click();
   });
-  var shareBtn=document.getElementById('share');
-  function fallbackCopy(url){
-    try{
-      navigator.clipboard.writeText(url).then(function(){toast('Link copied — send it to someone 🎄')},promptCopy);
-    }catch(e){promptCopy()}
-  }
-  function promptCopy(){
-    window.prompt('Copy this link:',url);
-  }
-  var url=location.href.split('#')[0];
-  shareBtn.addEventListener('click',function(){
-    var data={title:'ASCII Christmas Tree 🎄',text:'A little Christmas card made of text characters 🎄',url:url};
-    if(navigator.share){
-      navigator.share(data).catch(function(e){
-        if(e&&e.name==='AbortError')return;
-        fallbackCopy(url);
-      });
-    }else{
-      fallbackCopy(url);
+  el.makeOwn.addEventListener('click',function(){
+    var reply=el.makeOwn.dataset.reply||'';
+    if(reply){
+      toI.value=reply.slice(0,40);
+      syncPreview();
+      setTimeout(function(){msgI.focus()},450);
     }
   });
 })();
