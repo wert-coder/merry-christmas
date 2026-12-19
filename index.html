@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ASCII Christmas Tree 🎄</title>
+<meta name="description" content="An animated 3D ASCII-art Christmas tree that grows, lights up and slowly turns in a snowy night sky — drawn entirely in text characters.">
+<meta property="og:title" content="ASCII Christmas Tree 🎄">
+<meta property="og:description" content="Watch a Christmas tree grow, light up and spin — entirely in ASCII characters. Tap to replay.">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary">
+<meta name="theme-color" content="#05090d">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎄</text></svg>">
+<style>
+:root{--bg:#05090d;--text:#dfe9f3}
+:root[data-theme="dark"]{color-scheme:dark}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){color-scheme:dark}}
+*{box-sizing:border-box}
+:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--text);display:flex;justify-content:center;overflow:hidden}
+canvas{width:100%;max-width:600px;height:100%;display:block;cursor:pointer}
+</style>
+</head>
+<body>
+<canvas id="cv" aria-label="Animated 3D ASCII Christmas tree that grows and rotates, drawn entirely in text characters"></canvas>
+<script>
+const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
+const T_LOOP=27,N=5,PI=Math.PI,TAU=PI*2,TILT=.05,OM=.5,CAPR=11,FONT='ui-monospace,SFMono-Regular,Menlo,Consolas,monospace';
+let seed=11;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+const clamp=(v,a,b)=>v<a?a:v>b?b:v;
+const sm=(a,b,v)=>{v=clamp((v-a)/(b-a),0,1);return v*v*(3-2*v)};
+const mix=(a,b,k)=>[a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k,a[2]+(b[2]-a[2])*k];
+const css=(c,a)=>`rgba(${c[0]|0},${c[1]|0},${c[2]|0},${a==null?1:a})`;
+const RAMP='.:-=+*xvVXW&%@';
+const WARM=[[255,236,190],[255,208,125],[255,246,224],[255,222,150],[200,220,255]];
+const BAUB=[[235,55,65],[235,55,65],[235,55,65],[245,195,75],[235,55,65],[100,150,245],[235,235,245],[235,55,65],[250,160,50],[235,55,65]];
+const GOLD=[255,200,80],WIRE=[205,125,75];
+let S=1,W,H,cw,chh,C,R,cx,GY,TT,TB,TH,HW,cells,flk,twk,sparks,bgc,dpr,t0=performance.now(),gl={};
+let NP,PT,PY,PR,PL,PU,PS,sh,zb,win,ov,lights,baubs,rings,cap;
+function glow(c){const k=c.join();if(gl[k])return gl[k];const s=document.createElement('canvas');s.width=s.height=64;const g=s.getContext('2d'),r=g.createRadialGradient(32,32,0,32,32,32);r.addColorStop(0,css(c,1));r.addColorStop(.3,css(c,.3));r.addColorStop(1,css(c,0));g.fillStyle=r;g.fillRect(0,0,64,64);return gl[k]=s}
+const hwAt=y=>{const f=(y-TT)/TH,g=f*N-Math.floor(f*N);return HW*(0.07+0.93*f)*(0.6+0.4*Math.pow(g,0.8))};
+const surfR=(th,y)=>hwAt(y)*(1+.045*Math.sin(5*th+y*.3)+.03*Math.sin(9*th-y*.5));
+// built-in 5x5 block lettering (no web font needed), turned into a coverage grid
+const FNT={M:['#...#','##.##','#.#.#','#...#','#...#'],E:['#####','#....','####.','#....','#####'],R:['####.','#...#','####.','#..#.','#...#'],Y:['#...#','.#.#.','..#..','..#..','..#..'],C:['.####','#....','#....','#....','.####'],H:['#...#','#...#','#####','#...#','#...#'],I:['#####','..#..','..#..','..#..','#####'],S:['.####','#....','.###.','....#','####.'],T:['#####','..#..','..#..','..#..','..#..'],A:['.###.','#...#','#####','#...#','#...#']};
+function makeCaption(){
+  cap=new Float32Array(C*CAPR);
+  [['MERRY',0],['CHRISTMAS',6]].forEach(([w,y0])=>{
+    const kx=clamp(Math.floor((C-4)/54),1,3),x0=Math.round((C-(w.length*6-1)*kx)/2);
+    [...w].forEach((ch,i)=>FNT[ch].forEach((row,j)=>[...row].forEach((p,k)=>{if(p==='#')for(let d=0;d<kx;d++){const x=x0+(i*6+k)*kx+d,y=y0+j;if(x>=0&&x<C)cap[y*C+x]=1}})));
+  });
+}
+function build(){
+  const r=cv.getBoundingClientRect();dpr=Math.min(2,devicePixelRatio||1);
+  W=r.width;H=r.height;cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);
+  cw=clamp(W/130,3.4,6.5);S=5/cw;chh=cw*1.9;C=Math.floor(W/cw);R=Math.floor(H/chh);cx=C/2;seed=11;
+  GY=Math.round(R*.81);TT=Math.round(R*.22);TB=GY-Math.max(3,Math.round(R*.045));TH=TB-TT;HW=Math.min(C*.47,TH*.76);
+  // 3D foliage: points on a tiered, lumpy cone
+  const pt=[],py=[],pr=[],pl=[],pu=[],ps=[];
+  for(let y=TT;y<TB;y+=.5){
+    const f=(y-TT)/TH,tier=Math.floor(f*N),g=f*N-tier,r0=Math.max(hwAt(y),1),n=Math.ceil(TAU*r0*1.6),off=rnd()*TAU;
+    const sh=tier>0?(1-sm(0,.38,g))*.3:0,tip=g>.85?.1:0;
+    for(let i=0;i<n;i++){const th=off+i/n*TAU+(rnd()-.5)*TAU/n*.8;
+      pt.push(th);py.push(y);pr.push(surfR(th,y));pl.push((rnd()-.5)*.3-sh+tip+.06*Math.sin(th*7+y));pu.push((TB-y)/TH);ps.push(g>.85&&rnd()<.3?1:0)}
+  }
+  NP=pt.length;PT=Float32Array.from(pt);PY=Float32Array.from(py);PR=Float32Array.from(pr);PL=Float32Array.from(pl);PU=Float32Array.from(pu);PS=Float32Array.from(ps);
+  zb=new Float32Array(C*R);win=new Int32Array(C*R);ov=new Array(C*R).fill(null);sh=new Float32Array(C*R);
+  rings=[];for(let k=0;k<N;k++){const y0=TT+(k+.62)*TH/N,r0=hwAt(y0)+.3;rings.push({k,y0,r0,ts:5.6+k*1.15,nb:Math.round(TAU*r0/2.3)})}
+  lights=[];for(let i=0;i<420;i++){const y=TT+2+rnd()*(TH-3),th=rnd()*TAU;lights.push({th,y,r:surfR(th,y)+.3,b:8+(TB-y)/TH*5+rnd()*.4,c:WARM[Math.floor(rnd()*rnd()*5)],ph:rnd()*6.28})}
+  baubs=[];for(let i=0;i<70;i++){const y=TT+4+rnd()*(TH-6),th=rnd()*TAU;baubs.push({th,y,r:surfR(th,y)+.2,b:10+(TB-y)/TH*3.5+rnd()*.5,c:BAUB[Math.floor(rnd()*BAUB.length)],s:.8+rnd()*.7})}
+  const tw=Math.max(2,Math.round(HW*.06));cells=[];for(let y=TB;y<=GY;y++)for(let x=Math.round(cx)-tw;x<=Math.round(cx)+tw-1;x++)cells.push({x,y,b:.2+(GY-y)/(GY-TB+1),sd:(x-Math.round(cx)+tw)/(2*tw)});
+  flk=[[],[],[]];for(let i=0;i<300;i++)flk[i%3].push({x:rnd(),y:rnd(),d:rnd()*6.28});
+  twk=Array.from({length:160},()=>({x:rnd()*C,y:rnd()*GY*.75,ph:rnd()*6.28,ch:'.+*.'[Math.floor(rnd()*4)]}));
+  sparks=Array.from({length:120},()=>({x:rnd()*C,y:GY+1+rnd()*(R-GY-1),ph:rnd()*6.28}));
+  bgc=document.createElement('canvas');bgc.width=W*dpr;bgc.height=H*dpr;
+  const b=bgc.getContext('2d');b.setTransform(dpr,0,0,dpr,0,0);b.textAlign='center';b.textBaseline='middle';b.font=(cw*1.67).toFixed(2)+'px '+FONT;
+  const sk=b.createLinearGradient(0,0,0,H);sk.addColorStop(0,'#050b16');sk.addColorStop(.6,'#0a1a24');sk.addColorStop(1,'#0c1f26');b.fillStyle=sk;b.fillRect(0,0,W,H);
+  const put=(ch,x,y)=>b.fillText(ch,(x+.5)*cw,(y+.5)*chh);
+  b.fillStyle='rgba(30,70,80,.45)';
+  for(let x=0;x<C;x++){const hy=GY-7*S-3*S*Math.sin(x*.07/S)-2*S*Math.sin(x*.19/S+1);for(let y=Math.round(hy);y<GY;y++)put(':-.'[(x+y)%3],x,y)}
+  for(let i=0;i<26;i++){const x=Math.round(rnd()*C);if(Math.abs(x-cx)<HW+3)continue;const h=Math.round((6+Math.floor(rnd()*8))*S);
+    for(let j=0;j<h;j++){const w=Math.round(j*.38);b.fillStyle=css([14+j,42+j*2,46+j],.9);for(let d=-w;d<=w;d++)put(d===-w?'/':d===w?'\\':'^',x+d,GY-h+j)}}
+  for(let x=0;x<C;x++){const s=Math.round(GY+S*(1.3*Math.sin(x*.13/S)+.6*Math.sin(x*.4/S)));
+    for(let y=s;y<R;y++){const d=(y-s)/Math.max(1,R-s);b.fillStyle=css([185,215,240],.34-.2*d);put(':.-'[(x*3+y)%3],x,y)}}
+  const vg=b.createRadialGradient(W/2,H*.5,H*.2,W/2,H*.5,H*.75);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,0,0,.6)');b.fillStyle=vg;b.fillRect(0,0,W,H);
+  ctx.textAlign='center';ctx.textBaseline='middle';
+  makeCaption();
+}
+function frame(now){
+  const t=((now-t0)/1000)%T_LOOP,lit=sm(9,14,t),put=(ch,x,y)=>ctx.fillText(ch,(x+.5)*cw,(y+.5)*chh);
+  const rot=OM*t;  // the whole tree turns from the very first frame
+  const hs=.04+.96*sm(1.2,6.2,t),ws=.25+.75*sm(.9,3.6,t),capF=.02+.3*(1-sm(1.2,6.5,t));
+  ctx.globalCompositeOperation='source-over';ctx.drawImage(bgc,0,0,W,H);
+  ctx.font=(cw*1.67).toFixed(2)+'px '+FONT;
+  twk.forEach(s=>{ctx.fillStyle=`rgba(200,225,255,${.2+.55*(.5+.5*Math.sin(t*1.6+s.ph))})`;put(s.ch,s.x,s.y)});
+  const shoot=(ts,x0,y0,dx,dy)=>{const p=(t-ts)/1.1;if(p<0||p>1)return;for(let i=0;i<14;i++){const q=p-i*.025;if(q<0)continue;ctx.fillStyle=`rgba(255,245,210,${(1-i/14)*(1-p*.4)})`;put(i?'+':'*',x0+dx*q,y0+dy*q)}};
+  shoot(3.2,C*.1,R*.07,C*.4,R*.14);shoot(22,C*.92,R*.1,-C*.38,R*.12);
+  ctx.globalCompositeOperation='lighter';
+  const ay=(TT+TB)/2*chh,ag=ctx.createRadialGradient(cx*cw,ay,0,cx*cw,ay,TH*chh*.85);
+  ag.addColorStop(0,`rgba(255,170,80,${.13*lit*(.92+.08*Math.sin(t*2))})`);ag.addColorStop(1,'rgba(255,170,80,0)');ctx.fillStyle=ag;ctx.fillRect(0,0,W,H);
+  ctx.save();ctx.translate(cx*cw,(GY+1.5)*chh);ctx.scale(1,.22);
+  const gg=ctx.createRadialGradient(0,0,0,0,0,HW*cw*1.5);gg.addColorStop(0,`rgba(255,190,100,${.3*lit})`);gg.addColorStop(1,'rgba(255,190,100,0)');ctx.fillStyle=gg;ctx.fillRect(-W,-W,W*2,W*2);ctx.restore();
+  ctx.globalCompositeOperation='source-over';
+  sparks.forEach(s=>{const a=Math.pow(Math.max(0,Math.sin(t*2+s.ph)),8);if(a>.05){ctx.fillStyle=`rgba(255,255,255,${a*.9})`;put('*',s.x,s.y)}});
+  const sp=[2.2,3.6,5.5].map(v=>v*S),am=[.8,1.4,2.2].map(v=>v*S),al=[.35,.6,.9];
+  const snow=l=>{ctx.font=(cw*1.67*(l===2?1.3:1)).toFixed(2)+'px '+FONT;ctx.fillStyle=`rgba(235,245,255,${al[l]})`;
+    flk[l].forEach(f=>put('.+*'[l],(f.x*C+Math.sin(t*.7+f.d)*am[l]+t*.3*(l+1)*S+C*2)%C,(f.y*R+t*sp[l])%R))};
+  snow(0);snow(1);ctx.font=(cw*1.67).toFixed(2)+'px '+FONT;
+  // ---- 3D foliage into a z-buffer
+  ctx.save();ctx.translate(cx*cw,(GY+1)*chh);ctx.scale(1,.2);const cs=ctx.createRadialGradient(0,0,0,0,0,HW*cw*1.05*ws);cs.addColorStop(0,'rgba(0,0,0,.55)');cs.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=cs;ctx.fillRect(-W,-W,W*2,W*2);ctx.restore();
+  zb.fill(-2);win.fill(-1);ov.fill(null);sh.fill(0);
+  for(let i=0;i<NP;i++){
+    const a=PT[i]+rot,c=Math.cos(a);if(c<-.06)continue;
+    const rr=PR[i]*ws,X=Math.round(cx+rr*Math.sin(a)),Y=Math.round(TB-(TB-PY[i])*hs+TILT*rr*c);
+    if(X<0||X>=C||Y<0||Y>=R)continue;const ix=Y*C+X;if(c>zb[ix]){zb[ix]=c;win[ix]=i}
+  }
+  // ---- ASCII decorations that ride on the rotating surface (one glyph per cell, higher priority wins)
+  const glows=[];
+  const proj=(a0,yl,r0)=>{const a=a0+rot,z=Math.cos(a),rr=r0*ws;return[Math.round(cx+rr*Math.sin(a)),Math.round(TB-(TB-yl)*hs+TILT*rr*z),z]};
+  const setc=(X,Y,ch,col,pr)=>{if(X<0||X>=C||Y<0||Y>=R)return;const ix=Y*C+X,o=ov[ix];if(!o||pr>=o[2])ov[ix]=[ch,col,pr]};
+  const gl2=(col,a,r,X,Y)=>glows.push([col,a,r,(X+.5)*cw,(Y+.5)*chh]);
+  const setsh=(X,Y,v)=>{if(X>=0&&X<C&&Y>=0&&Y<R){const ix=Y*C+X;if(v>sh[ix])sh[ix]=v}};
+  for(const g of rings){
+    const p=clamp((t-g.ts)/1.8,0,1);if(p<=0)continue;
+    const a0s=-PI/2-OM*g.ts,ah=a0s+p*TAU,wy=a=>g.y0+TH*.02*Math.sin(3*a+g.k);
+    for(let a0=a0s;a0<=ah;a0+=.4/g.r0){const q=proj(a0,wy(a0),g.r0);if(q[2]<.03)continue;
+      const hot=p<1?sm(ah-.4,ah,a0):0;setc(q[0],q[1],hot>.4?'=':'~',mix(WIRE,[255,255,255],hot),1)}
+    for(let i=0;i<g.nb;i++){
+      const a0=a0s+i*TAU/g.nb;if(a0>ah)break;const q=proj(a0,wy(a0),g.r0);if(q[2]<.05)continue;
+      const tw=.65+.35*Math.sin(t*3+i*1.7+g.k*2),col=i%3===2?[235,55,65]:WARM[i%2];
+      setc(q[0],q[1],tw>.75?'@':'O',col.map(v=>v*(.6+.4*tw)),2);
+      if(i%2===0)gl2(col,.32*tw*sm(0,.25,q[2]),9,q[0],q[1]);
+    }
+    if(p<1){const q=proj(ah,wy(ah),g.r0);if(q[2]>0){setc(q[0],q[1],'@',[255,255,255],4);gl2([255,255,255],.9,22,q[0],q[1])}}
+  }
+  const sM=sm(8,12.5,t),RB=[215,35,50];
+  for(let s=0;s<=sM;){
+    const y0=TB-1.5-s*(TB-TT-3),f=(y0-TT)/TH,rr=HW*(.07+.93*f)*.9+.5,q=proj(s*4.5*TAU+1.1,y0,rr);
+    s+=.6/(4.5*TAU*rr);if(q[2]<.03)continue;const l=.5+.5*q[2];
+    setc(q[0],q[1]-1,'=',mix(RB,[255,200,200],.3).map(v=>v*l),1.5);setc(q[0],q[1],'#',RB.map(v=>v*l),1.5);setc(q[0],q[1]+1,'%',RB.map(v=>v*.55*l),1.5);
+    setsh(q[0],q[1]+2,.5);setsh(q[0]+1,q[1]+2,.35);
+  }
+  for(const L of lights){
+    const k=sm(0,.6,t-L.b);if(k<=0)continue;const q=proj(L.th,L.y,L.r);if(q[2]<.05)continue;
+    const v=k*sm(0,.25,q[2]),tw=.5+.5*Math.sin(t*2.6+L.ph);
+    setc(q[0],q[1],tw>.8?'@':tw>.55?'*':tw>.3?'+':'.',L.c.map(x=>x*(.5+.5*tw)*(.4+.6*v)),2);
+    gl2(L.c,.28*tw*v,9,q[0],q[1]);
+  }
+  for(const B of baubs){
+    const kk=sm(0,.6,t-B.b);if(kk<=0)continue;const q=proj(B.th,B.y,B.r);if(q[2]<.12)continue;
+    const k=kk*(1+.2*Math.sin(kk*PI)),rx=Math.max(1.5,2.5*S*B.s*(.4+.6*clamp((B.y-TT)/TH,0,1))*(.55+.45*q[2])*k),ry=rx*.55,dm=sm(.12,.4,q[2]);
+    for(let dy=-Math.ceil(ry);dy<=Math.ceil(ry);dy++)for(let dx=-Math.ceil(rx);dx<=Math.ceil(rx);dx++){
+      const nx=dx/rx,ny=dy/ry,d=nx*nx+ny*ny;if(d>1)continue;
+      const dot=-.45*nx-.55*ny+.7*Math.sqrt(1-d);let col=B.c.map(v=>v*(.28+.85*clamp(dot,0,1))*(.6+.4*dm));if(dot>.86)col=mix(col,[255,255,255],.7);
+      setc(q[0]+dx,q[1]+dy,dot>.86?'@':dot>.6?'O':dot>.35?'0':dot>.1?'o':'.',col,3);
+      setsh(q[0]+dx+Math.ceil(rx*.6),q[1]+dy+1,.55*(1-d*.5));
+    }
+    const top=Math.ceil(ry);setc(q[0],q[1]-top-1,'=',[240,200,90],3);setc(q[0],q[1]-top-2,'|',[200,170,80],3);
+    gl2(B.c,.2*kk,rx*cw*1.4,q[0],q[1]);
+  }
+  // ---- draw: decorations over foliage, one glyph per cell
+  for(let ix=0;ix<C*R;ix++){
+    const o=ov[ix],X=ix%C,Y=(ix/C)|0;
+    if(o){ctx.fillStyle=css(o[1]);ctx.fillText(o[0],(X+.5)*cw,(Y+.5)*chh);continue}
+    const i=win[ix];if(i<0)continue;
+    const a=PT[i]+rot,s=Math.sin(a),c=zb[ix],d=clamp(.9*(-.55*s+.65*c)+.175,0,1);
+    let lum=clamp(.22+.55*d+PL[i]+.05*Math.sin(t*1.3+i)+.1*Math.pow(1-c,3)-.38*sh[ix],.05,1),ch=RAMP[Math.min(13,Math.floor(lum*14))],col;
+    if(PU[i]>1-capF){col=mix([150,165,185],[240,248,255],lum);ch='#*@'[i%3]}
+    else{col=mix([10,48,38],[92,220,118],lum);col[0]+=lit*18*lum;col[2]+=Math.pow(1-c,3)*30;if(i%6===0&&lum>.3)ch=s<0?'/':'\\';if(PS[i]&&t>16){const k=sm(16,18,t);col=mix(col,[240,248,255],k*.9);if(k>.5)ch='*'}}
+    ctx.fillStyle=css(col);ctx.fillText(ch,(X+.5)*cw,(Y+.5)*chh);
+  }
+  for(const c of cells){
+    const age=t-c.b;if(age<0)continue;
+    let col=[120,72,40].map(v=>v*(.7+.4*((c.x*7+c.y*3)%5)/5)*(1.15-.6*c.sd)),ch='H|#'[(c.x+c.y)%3];
+    const fr=clamp(1-age/.8,0,1);if(fr>0){col=mix(col,[255,255,255],fr*.9);if(fr>.3)ch='#'}
+    ctx.fillStyle=css(col);ctx.fillText(ch,(c.x+.5)*cw,(c.y+.5)*chh);
+  }
+  // ---- ASCII star: polygon coverage per cell -> glyph density, faceted shading, turning with the tree
+  const sa=sm(14.2,15.6,t);
+  if(sa>0){
+    const pl=1+.03*Math.sin(t*3),Ro=HW*cw*.2*sa*(1+.25*Math.sin(sa*PI))*pl,Ri=Ro*.43,rt=Math.sin(t*1.2)*.05,xs=.62+.38*Math.abs(Math.cos(rot*.8));
+    const sx=cx*cw,sy=TT*chh+chh*.3-Ro*.78,P=[];
+    for(let i=0;i<10;i++){const a=-PI/2+rt+i*PI/5,r=i%2?Ri:Ro;P.push([sx+r*Math.cos(a)*xs,sy+r*Math.sin(a)])}
+    const inside=(px,py)=>{let c=false;for(let i=0,j=9;i<10;j=i++){const a=P[i],b=P[j];if((a[1]>py)!==(b[1]>py)&&px<(b[0]-a[0])*(py-a[1])/(b[1]-a[1])+a[0])c=!c}return c};
+    ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.4*pl;ctx.drawImage(glow(GOLD),sx-Ro*2.2,sy-Ro*2.2,Ro*4.4,Ro*4.4);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';
+    for(let Y=Math.floor((sy-Ro)/chh);Y<=Math.ceil((sy+Ro)/chh);Y++)for(let X=Math.floor((sx-Ro)/cw);X<=Math.ceil((sx+Ro)/cw);X++){
+      let n=0;for(let a=0;a<3;a++)for(let b=0;b<3;b++)if(inside((X+(a+.5)/3)*cw,(Y+(b+.5)/3)*chh))n++;
+      if(!n)continue;const cov=n/9,px=(X+.5)*cw,py=(Y+.5)*chh;
+      const ang=Math.atan2(py-sy,(px-sx)/xs)+PI/2-rt,sec=Math.floor(((ang%TAU+TAU)%TAU)/(PI/5)),dist=Math.hypot((px-sx)/xs,py-sy)/Ro;
+      let col=mix([255,246,200],[255,160,40],clamp(dist,0,1));col=mix(col,sec%2?[255,255,235]:[200,110,10],.25);
+      ctx.fillStyle=css(col);ctx.fillText(cov>.6?'@':cov>.4?'#':cov>.25?'*':'+',px,py);
+    }
+    const tw=.6+.4*Math.sin(t*4),Lf=Ro*2.2*tw*sa;ctx.globalCompositeOperation='lighter';
+    for(const a of[0,PI/2]){ctx.save();ctx.translate(sx,sy);ctx.rotate(a);
+      const g=ctx.createLinearGradient(-Lf,0,Lf,0);g.addColorStop(0,'rgba(255,235,170,0)');g.addColorStop(.5,'rgba(255,250,215,.35)');g.addColorStop(1,'rgba(255,235,170,0)');
+      ctx.fillStyle=g;ctx.fillRect(-Lf,-.7,Lf*2,1.4);ctx.restore()}
+    ctx.globalCompositeOperation='source-over';
+  }
+  snow(2);ctx.font=(cw*1.67).toFixed(2)+'px '+FONT;
+  ctx.globalCompositeOperation='lighter';
+  for(const [c,a,r,x,y] of glows){ctx.globalAlpha=Math.min(1,a);ctx.drawImage(glow(c),x-r,y-r,r*2,r*2)}
+  ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';
+  // ---- ASCII caption, wiped in left to right
+  const pr=sm(19,21.6,t);
+  if(pr>0&&cap){
+    const row0=R-CAPR-1;
+    for(let y=0;y<CAPR;y++)for(let x=0;x<C;x++){if(cap[y*C+x]<.5)continue;const e=clamp((pr*(C+8)-x)/6,0,1);if(e>0&&x+2<C&&y+1<CAPR&&cap[(y+1)*C+x+2]<.5){ctx.fillStyle=`rgba(0,0,0,${.55*e})`;ctx.fillText('#',(x+2.5)*cw,(row0+y+1.5)*chh)}}
+    for(let y=0;y<CAPR;y++)for(let x=0;x<C;x++){
+      const v=cap[y*C+x];if(v<.06)continue;const e=clamp((pr*(C+8)-x)/6,0,1);if(e<=0)continue;
+      const ch=v>.55?'@':v>.38?'#':v>.24?'*':v>.14?'+':':',col=mix([255,244,216],[255,190,100],x/C);
+      ctx.fillStyle=css(col,e*(.85+.15*Math.sin(t*2+x*.3)));ctx.fillText(ch,(x+.5)*cw,(row0+y+.5)*chh);
+    }
+  }
+  const fd=Math.min(1,(1-sm(0,.9,t))+sm(25.4,27,t));if(fd>0){ctx.fillStyle=`rgba(5,9,13,${fd})`;ctx.fillRect(0,0,W,H)}
+  requestAnimationFrame(frame);
+}
+addEventListener('resize',build);cv.addEventListener('click',()=>{t0=performance.now()});
+build();requestAnimationFrame(frame);
+</script>
+</body>
+</html>
