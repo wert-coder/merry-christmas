@@ -1,4 +1,5 @@
 import page from "./index.html";
+import about from "./about.html";
 import ogImage from "./og.jpg";
 
 const OG_BYTES = new Uint8Array(ogImage);
@@ -180,6 +181,24 @@ function renderPage(url, card, isCardPath) {
   return { html, personalized };
 }
 
+function renderAbout(url) {
+  const root = `${url.origin}/`;
+  let html = about;
+  html = html.replace(
+    /<meta property="og:url" content="[^"]*">/,
+    `<meta property="og:url" content="${esc(url.href)}">`,
+  );
+  html = html.replace(
+    /<link rel="canonical" href="[^"]*">/,
+    `<link rel="canonical" href="${esc(`${url.origin}/about`)}">`,
+  );
+  html = html.replace(
+    /<meta property="og:image" content="[^"]*">/,
+    `<meta property="og:image" content="${esc(`${root}og.jpg`)}">`,
+  );
+  return html;
+}
+
 function notFoundPage() {
   return `<!DOCTYPE html>
 <html lang="en">
@@ -189,53 +208,58 @@ function notFoundPage() {
 <meta name="robots" content="noindex">
 <title>This card has melted away 🎄</title>
 <style>
-  :root{color-scheme:dark}
+  :root{color-scheme:light}
   *{box-sizing:border-box}
   html,body{height:100%}
   body{
     margin:0;display:grid;place-items:center;padding:28px;
     background:
-      radial-gradient(800px 520px at 72% 18%,rgba(32,84,92,.42),transparent 68%),
-      radial-gradient(700px 520px at 18% 86%,rgba(48,64,88,.36),transparent 70%),
-      radial-gradient(520px 380px at 70% 70%,rgba(255,178,92,.10),transparent 72%),
-      linear-gradient(180deg,#05090d,#08141c 60%,#060d12);
-    color:#eef4f7;
-    font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+      radial-gradient(800px 520px at 78% 0%,rgba(179,135,63,.14),transparent 70%),
+      linear-gradient(180deg,#faf5eb,#f2e9d9);
+    color:#202a24;
+    font-family:"Avenir Next",Avenir,"Segoe UI",system-ui,-apple-system,sans-serif;
     -webkit-font-smoothing:antialiased;
   }
   main{max-width:520px;text-align:center}
-  .star{color:#ffd27d;font-size:18px;letter-spacing:.4em;margin:0 0 26px;padding-left:.4em}
   pre{
-    margin:0 auto 28px;color:#9fd8ad;font-size:13px;line-height:1.35;
-    text-shadow:0 0 26px rgba(120,230,160,.25);
+    margin:0 auto 26px;padding:22px 18px;border-radius:12px;background:#14251e;color:#d7e4c7;
+    font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:13px;line-height:1.3;
+    display:inline-block;min-width:180px;text-align:center;box-shadow:0 24px 50px -34px rgba(20,37,30,.8);
   }
   h1{
     font-family:"Iowan Old Style",Palatino,Georgia,serif;font-weight:400;
-    font-size:clamp(2rem,6vw,3rem);line-height:1.05;letter-spacing:-.01em;margin:0 0 18px;
+    font-size:clamp(2rem,6vw,3rem);line-height:1.05;letter-spacing:-.02em;margin:0 0 16px;
   }
-  h1 em{font-style:italic;color:#ffd27d}
-  p{font-size:12.5px;line-height:1.8;color:#91a7b1;margin:0 auto 30px;max-width:38em}
-  a{
-    display:inline-flex;align-items:center;gap:9px;text-decoration:none;
-    font-size:12.5px;letter-spacing:.03em;padding:13px 21px;border-radius:999px;
-    background:linear-gradient(180deg,#ffe3aa,#f2be6c);color:#1b1204;font-weight:600;
-    box-shadow:0 14px 34px -12px rgba(255,186,86,.55);
+  h1 em{font-style:italic;color:#9b3a2d}
+  p{font-size:15px;line-height:1.7;color:#6d776d;margin:0 auto 28px;max-width:38em}
+  .actions{display:flex;flex-wrap:wrap;gap:12px 18px;justify-content:center;align-items:center}
+  a{text-decoration:none}
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;padding:12px 19px;border-radius:8px;
+    background:#9b3a2d;color:#fff8ec;font-weight:600;font-size:14px;border:1px solid #9b3a2d;
   }
-  a:hover{filter:brightness(1.05)}
-  a:focus-visible{outline:2px solid #ffd27d;outline-offset:3px}
+  .btn:hover{background:#7d2b21;border-color:#7d2b21}
+  .quiet{color:#6d776d;font-size:13.5px;text-decoration:underline;text-underline-offset:4px}
+  .quiet:hover{color:#202a24}
+  a:focus-visible{outline:2px solid #b3873f;outline-offset:3px}
 </style>
 </head>
 <body>
 <main>
-  <p class="star">✦ ✦ ✦</p>
-  <pre aria-hidden="true">      *
-     /|\\
-    / | \\
-   /__|__\\
-      |</pre>
+  <pre aria-hidden="true">         *
+        /|\\
+       / | \\
+      /  |  \\
+     /___|___\\
+         |
+        _|_
+       |___|</pre>
   <h1>This card has<br><em>melted away.</em></h1>
   <p>The link may be mistyped, or the card has expired. You can send a fresh one instead.</p>
-  <a href="/">Make a Christmas card</a>
+  <div class="actions">
+    <a class="btn" href="/">Make a Christmas card</a>
+    <a class="quiet" href="/about">About the tree</a>
+  </div>
 </main>
 </body>
 </html>`;
@@ -346,6 +370,16 @@ export default {
         headers: withBase({
           "content-type": "text/html; charset=utf-8",
           "cache-control": personalized ? "no-store" : "public, max-age=300",
+        }),
+      });
+    }
+
+    if (url.pathname === "/about" || url.pathname === "/about.html") {
+      if (method !== "GET" && method !== "HEAD") return methodNotAllowed("GET, HEAD");
+      return new Response(method === "HEAD" ? null : renderAbout(url), {
+        headers: withBase({
+          "content-type": "text/html; charset=utf-8",
+          "cache-control": "public, max-age=300",
         }),
       });
     }

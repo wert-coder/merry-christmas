@@ -13,311 +13,393 @@
 <meta property="og:image" content="https://wert-coder.github.io/merry-christmas/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="An ASCII Christmas tree glowing in a snowy night sky beside the words Merry Christmas.">
+<meta property="og:image:alt" content="An ASCII Christmas tree on a warm paper card beside the words Merry Christmas.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="ASCII Christmas Tree 🎄">
 <meta name="twitter:description" content="A little Christmas card made of text characters. Watch it grow, light up and spin — then send one with your own wish.">
-<meta name="theme-color" content="#05090d">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎄</text></svg>">
+<meta name="theme-color" content="#f7f1e5">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><path d='M50 7l11 28 30 3-22 20 6 30-25-16-25 16 6-30-22-20 30-3z' fill='%239b3a2d'/></svg>">
 <style>
 :root{
-  --bg:#05090d;--ink:#eef4f7;--muted:#91a7b1;--dim:#5e7681;
-  --gold:#ffd27d;--line:rgba(223,233,243,.10);--card:#070d12;
-  --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+  color-scheme:light;
+  --paper:#f7f1e5;
+  --paper-deep:#efe5d4;
+  --card:#fffaf1;
+  --ink:#202a24;
+  --ink-soft:#3c4940;
+  --muted:#6d776d;
+  --line:rgba(32,42,36,.14);
+  --line-strong:rgba(32,42,36,.28);
+  --red:#9b3a2d;
+  --red-deep:#7d2b21;
+  --green:#2d5641;
+  --green-deep:#234534;
+  --gold:#b3873f;
   --serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;
-  --maxw:1160px;
+  --sans:"Avenir Next",Avenir,"Segoe UI",system-ui,-apple-system,BlinkMacSystemFont,sans-serif;
+  --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+  --maxw:1120px;
+  --shadow:0 26px 60px -38px rgba(32,42,36,.45);
 }
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html{scroll-behavior:smooth}
-html,body{margin:0;background:var(--bg);color:var(--ink)}
+html,body{margin:0}
 body{
-  font-family:var(--mono);-webkit-font-smoothing:antialiased;
-  min-height:100vh;position:relative;overflow-x:hidden;
+  background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.6;
+  min-height:100vh;position:relative;overflow-x:hidden;-webkit-font-smoothing:antialiased;
 }
 .bg{
   position:fixed;inset:0;z-index:-2;pointer-events:none;
   background:
-    radial-gradient(900px 620px at 78% 10%,rgba(30,70,86,.42),transparent 65%),
-    radial-gradient(1000px 720px at 10% 88%,rgba(18,50,62,.38),transparent 70%),
-    radial-gradient(620px 460px at 70% 60%,rgba(255,172,84,.09),transparent 72%),
-    linear-gradient(180deg,#04080c 0%,#071219 55%,#050b10 100%);
+    radial-gradient(900px 620px at 82% -6%,rgba(179,135,63,.13),transparent 68%),
+    radial-gradient(760px 560px at -8% 88%,rgba(45,86,65,.08),transparent 70%),
+    linear-gradient(180deg,#faf5eb 0%,#f6efe2 55%,#f3ebdc 100%);
 }
 .bg::after{
-  content:"";position:absolute;inset:0;opacity:.55;
-  background-image:
-    radial-gradient(1.2px 1.2px at 8% 16%,#d7e7f2 50%,transparent 52%),
-    radial-gradient(1px 1px at 21% 42%,#bcd4e2 50%,transparent 52%),
-    radial-gradient(1.4px 1.4px at 33% 9%,#e4f1fa 50%,transparent 52%),
-    radial-gradient(1px 1px at 47% 27%,#b9d0de 50%,transparent 52%),
-    radial-gradient(1.2px 1.2px at 58% 7%,#dceaf4 50%,transparent 52%),
-    radial-gradient(1px 1px at 69% 34%,#bcd4e2 50%,transparent 52%),
-    radial-gradient(1.5px 1.5px at 83% 19%,#eaf4fb 50%,transparent 52%),
-    radial-gradient(1px 1px at 92% 46%,#b9d0de 50%,transparent 52%),
-    radial-gradient(1px 1px at 14% 72%,#b9d0de 50%,transparent 52%),
-    radial-gradient(1.3px 1.3px at 38% 63%,#dceaf4 50%,transparent 52%),
-    radial-gradient(1px 1px at 61% 79%,#bcd4e2 50%,transparent 52%),
-    radial-gradient(1.2px 1.2px at 88% 68%,#d7e7f2 50%,transparent 52%);
+  content:"";position:absolute;inset:0;opacity:.035;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E");
 }
-.top{max-width:var(--maxw);margin:0 auto;padding:22px clamp(20px,4vw,48px);display:flex;align-items:center;justify-content:space-between;gap:16px}
-.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);font-size:11.5px;letter-spacing:.18em;text-transform:uppercase}
-.brand b{font-weight:600}
-.brand span{color:var(--gold);font-size:13px}
-.top nav{display:flex;align-items:center;gap:20px}
-.top nav a{color:var(--muted);text-decoration:none;font-size:11.5px;letter-spacing:.08em;transition:color .15s,border-color .15s,background .15s}
+.skip{
+  position:absolute;left:16px;top:-60px;z-index:20;background:var(--ink);color:var(--card);
+  padding:10px 14px;border-radius:6px;text-decoration:none;font-size:13px;transition:top .15s;
+}
+.skip:focus{top:16px}
+.top{
+  max-width:var(--maxw);margin:0 auto;padding:24px clamp(20px,4vw,40px);
+  display:flex;align-items:center;justify-content:space-between;gap:24px;
+}
+.brand{
+  display:inline-flex;align-items:center;gap:9px;text-decoration:none;color:var(--ink);
+  font-family:var(--serif);font-size:1.18rem;letter-spacing:-.01em;
+}
+.brand span{color:var(--red);font-size:.9em}
+.top nav{display:flex;align-items:center;gap:22px}
+.top nav a{color:var(--muted);text-decoration:none;font-size:13.5px;transition:color .15s}
 .top nav a:hover{color:var(--ink)}
-.top nav a.nav-cta{color:var(--gold);border:1px solid rgba(255,210,125,.3);background:rgba(255,210,125,.05);padding:8px 14px;border-radius:999px;letter-spacing:.06em}
-.top nav a.nav-cta:hover{border-color:rgba(255,210,125,.55);background:rgba(255,210,125,.1)}
+.top nav a.nav-cta{
+  background:var(--green);color:#fffaf1;padding:9px 14px;border-radius:7px;
+  font-weight:600;font-size:13px;
+}
+.top nav a.nav-cta:hover{background:var(--green-deep);color:#fffaf1}
+
 .hero{
   max-width:var(--maxw);margin:0 auto;
-  padding:clamp(10px,2.5vw,36px) clamp(20px,4vw,48px) clamp(44px,6vw,76px);
-  display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);
-  gap:clamp(28px,5vw,64px);align-items:center;
-  min-height:calc(100vh - 76px);
+  padding:clamp(34px,6vw,72px) clamp(20px,4vw,40px) clamp(56px,8vw,96px);
+  display:grid;grid-template-columns:minmax(0,1fr) minmax(0,460px);
+  gap:clamp(36px,6vw,72px);align-items:center;
 }
-.eyebrow{margin:0 0 26px;display:flex;align-items:center;gap:12px;font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:var(--gold)}
-.eyebrow::before{content:"";width:28px;height:1px;background:var(--gold);opacity:.75;flex:none}
+.copy{max-width:560px}
+.eyebrow{
+  margin:0 0 22px;display:flex;align-items:center;gap:12px;
+  font-family:var(--serif);font-style:italic;font-size:1.05rem;color:var(--red);
+}
+.eyebrow::before{content:"";width:26px;height:1px;background:var(--red);opacity:.55;flex:none}
 h1{
-  font-family:var(--serif);font-weight:400;margin:0 0 26px;
-  font-size:clamp(3.1rem,6.6vw,5.6rem);line-height:.93;letter-spacing:-.02em;
+  font-family:var(--serif);font-weight:400;margin:0 0 24px;
+  font-size:clamp(3.4rem,6.2vw,5.6rem);line-height:.96;letter-spacing:-.025em;
 }
-h1 em{display:block;font-style:italic;color:var(--gold);padding-right:.06em}
-.lede{font-family:var(--serif);font-size:clamp(1.06rem,1.45vw,1.22rem);line-height:1.66;color:#c5d4db;max-width:35em;margin:0 0 32px}
-.lede code{font-family:var(--mono);font-size:.78em;color:var(--gold);background:rgba(255,210,125,.08);border:1px solid rgba(255,210,125,.14);padding:2px 7px;border-radius:6px;letter-spacing:.02em}
-.wish{
-  position:relative;max-width:35em;margin:0 0 30px;padding:22px 24px 20px;
-  border:1px solid rgba(255,210,125,.22);border-radius:16px;
-  background:linear-gradient(180deg,rgba(255,210,125,.075),rgba(255,210,125,.018));
-  box-shadow:0 26px 64px -44px rgba(255,190,100,.55),0 0 0 1px rgba(255,255,255,.02) inset;
+h1 em{font-style:italic;color:var(--red)}
+.lede{
+  font-family:var(--serif);font-size:clamp(1.1rem,1.5vw,1.22rem);line-height:1.65;
+  color:var(--ink-soft);max-width:34em;margin:0 0 30px;
 }
-.wish::before{content:"";position:absolute;left:24px;top:0;width:46px;height:1px;background:linear-gradient(90deg,var(--gold),transparent)}
-.wish-to{margin:0 0 10px;font-family:var(--serif);font-style:italic;font-size:clamp(1.16rem,1.8vw,1.36rem);color:var(--gold)}
-.wish blockquote{margin:0 0 14px;font-family:var(--serif);font-size:clamp(1.16rem,1.9vw,1.42rem);line-height:1.55;color:#f1e9d8;white-space:pre-line;overflow-wrap:anywhere}
-.wish-from{margin:0;font-size:10.5px;letter-spacing:.1em;color:var(--muted)}
-.wish-from span{color:var(--ink)}
-.actions{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 20px}
-.actions .btn{padding:12px 18px;font-size:12px}
+.actions{display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px;margin:0 0 18px}
 .btn{
-  font-family:var(--mono);font-size:12.5px;letter-spacing:.03em;
-  display:inline-flex;align-items:center;gap:9px;padding:13px 21px;border-radius:999px;
-  border:1px solid rgba(223,233,243,.17);background:rgba(255,255,255,.03);color:var(--ink);
-  cursor:pointer;text-decoration:none;transition:transform .16s ease,background .16s ease,border-color .16s ease,filter .16s ease;
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  padding:12px 19px;border-radius:8px;border:1px solid transparent;
+  font-family:var(--sans);font-size:14px;font-weight:600;line-height:1.2;letter-spacing:.005em;
+  text-decoration:none;cursor:pointer;transition:background .15s,border-color .15s,color .15s,transform .15s;
 }
-.btn:hover{background:rgba(255,255,255,.07);border-color:rgba(223,233,243,.32);transform:translateY(-1px)}
-.btn:active{transform:translateY(0)}
+.btn:active{transform:translateY(1px)}
 .btn:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.btn:disabled{opacity:.6;cursor:default}
+.btn svg{width:15px;height:15px;flex:none}
 .btn.primary{
-  background:linear-gradient(180deg,#ffe3aa,#f2be6c);color:#1b1204;border-color:transparent;font-weight:600;
-  box-shadow:0 14px 34px -12px rgba(255,186,86,.55);
+  background:var(--red);border-color:var(--red);color:#fff8ec;
+  box-shadow:0 12px 24px -16px rgba(155,58,45,.65);
 }
-.btn.primary:hover{filter:brightness(1.05);background:linear-gradient(180deg,#ffe9b9,#f5c678)}
-.btn svg{width:14px;height:14px;flex:none}
-.hint{margin:0;font-size:11.5px;letter-spacing:.02em;color:var(--dim);line-height:1.6}
-.stage{
-  justify-self:end;width:100%;max-width:442px;position:relative;
-  border-radius:22px;overflow:hidden;background:var(--card);border:1px solid var(--line);
-  box-shadow:0 46px 100px -32px rgba(0,0,0,.92),0 0 0 1px rgba(255,255,255,.02) inset,0 0 110px -34px rgba(255,178,88,.28);
+.btn.primary:hover{background:var(--red-deep);border-color:var(--red-deep)}
+.btn.secondary{background:transparent;border-color:var(--line-strong);color:var(--ink)}
+.btn.secondary:hover{background:rgba(32,42,36,.05);border-color:var(--ink-soft)}
+.btn.quiet{
+  background:none;border-color:transparent;color:var(--muted);padding-left:0;padding-right:0;
+  text-decoration:underline;text-underline-offset:4px;text-decoration-color:var(--line-strong);
 }
-.bar{display:flex;align-items:center;gap:9px;padding:12px 15px;border-bottom:1px solid rgba(255,255,255,.06);background:rgba(255,255,255,.018);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim)}
-.bar>span:nth-child(2){white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
-.dots{display:flex;gap:6px;margin-right:4px;flex:none}
-.dots i{width:9px;height:9px;border-radius:50%;display:block;background:#22323c}
-.dots i:nth-child(1){background:#5b3434}
-.dots i:nth-child(2){background:#5a4a2c}
-.dots i:nth-child(3){background:#2f4d3d}
-.bar .live{margin-left:auto;display:flex;align-items:center;gap:7px;color:var(--muted);flex:none}
-.bar .live i{width:6px;height:6px;border-radius:50%;background:#7fe3aa;box-shadow:0 0 9px #7fe3aa;animation:pulse 2.2s ease-in-out infinite}
-@keyframes pulse{50%{opacity:.3}}
-.screen{position:relative;aspect-ratio:2/3;background:#050b16}
-#cv{width:100%;height:100%;display:block;cursor:pointer;touch-action:manipulation}
-.behind{max-width:var(--maxw);margin:0 auto;padding:0 clamp(20px,4vw,48px) clamp(56px,7vw,84px)}
-.behind-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px;border-top:1px solid var(--line);padding-top:38px;margin-bottom:28px}
-.behind h2{font-family:var(--serif);font-weight:400;font-size:clamp(1.75rem,3vw,2.35rem);letter-spacing:-.01em;margin:0}
-.behind .sub{margin:8px 0 0;color:var(--muted);font-size:12px;letter-spacing:.04em;line-height:1.6}
-.stats{display:flex;flex-wrap:wrap;gap:8px}
-.stats span{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:7px 12px;background:rgba(255,255,255,.02)}
-.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
-.step{padding:20px 19px 22px;border:1px solid var(--line);border-radius:16px;background:linear-gradient(180deg,rgba(255,255,255,.028),rgba(255,255,255,0))}
-.step .t{display:flex;justify-content:space-between;align-items:center;font-size:10.5px;letter-spacing:.12em;color:var(--gold);margin-bottom:22px;text-transform:uppercase}
-.step .t b{font-weight:400;color:var(--dim);letter-spacing:.06em}
-.step h3{font-family:var(--serif);font-weight:400;font-size:1.34rem;margin:0 0 8px;letter-spacing:-.01em}
-.step p{margin:0;font-size:11.8px;line-height:1.7;color:var(--muted)}
-.create{max-width:var(--maxw);margin:0 auto;padding:clamp(30px,5vw,56px) clamp(20px,4vw,48px) clamp(56px,7vw,84px);border-top:1px solid var(--line)}
-.create-head{max-width:44em}
-.create h2{font-family:var(--serif);font-weight:400;font-size:clamp(1.9rem,3.4vw,2.6rem);letter-spacing:-.01em;margin:0 0 12px}
-.create .sub{margin:0;color:var(--muted);font-size:12.5px;letter-spacing:.03em;line-height:1.75}
-.composer{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr);gap:clamp(18px,3vw,30px);margin-top:28px;align-items:start}
-.form{padding:clamp(18px,2.5vw,26px);border:1px solid var(--line);border-radius:18px;background:linear-gradient(180deg,rgba(255,255,255,.03),rgba(255,255,255,.008))}
-.row2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-.form label{display:block;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:0 0 14px}
-.form label:last-of-type{margin-bottom:16px}
+.btn.quiet:hover{color:var(--ink);text-decoration-color:var(--ink)}
+.hint{margin:0;font-size:13px;color:var(--muted);line-height:1.6}
+
+.stage{margin:0;justify-self:end;width:100%;max-width:460px}
+.frame{
+  padding:10px;background:var(--card);border:1px solid var(--line);border-radius:14px;
+  box-shadow:var(--shadow);
+}
+.screen{position:relative;aspect-ratio:2/3;background:#050b16;border-radius:6px;overflow:hidden}
+#cv{display:block;width:100%;height:100%;cursor:pointer;touch-action:manipulation}
+.stage-caption{
+  display:flex;justify-content:space-between;gap:16px;margin:11px 4px 0;
+  font-family:var(--mono);font-size:10.5px;letter-spacing:.02em;color:var(--muted);
+}
+
+.create{
+  max-width:var(--maxw);margin:0 auto;
+  padding:clamp(48px,7vw,88px) clamp(20px,4vw,40px);
+  border-top:1px solid var(--line);
+}
+.create-head{max-width:620px;margin:0 auto clamp(28px,4vw,40px);text-align:center}
+.kicker{
+  margin:0 0 14px;font-family:var(--serif);font-style:italic;font-size:1.05rem;color:var(--red);
+}
+.create h2{
+  font-family:var(--serif);font-weight:400;font-size:clamp(2.1rem,4vw,3rem);
+  letter-spacing:-.02em;line-height:1.08;margin:0 0 12px;
+}
+.create .sub{margin:0;color:var(--muted);font-size:16px;line-height:1.65}
+.composer{max-width:680px;margin:0 auto}
+.form{
+  background:var(--card);border:1px solid var(--line);border-radius:16px;
+  padding:clamp(22px,4vw,34px);box-shadow:var(--shadow);
+}
+.preview{
+  background:var(--paper-deep);border:1px solid var(--line);border-radius:12px;
+  padding:20px 24px;margin:0 0 26px;text-align:center;
+}
+.preview-label{display:block;font-size:11.5px;letter-spacing:.06em;color:var(--muted);margin-bottom:6px}
+.preview-to{
+  margin:0;font-family:var(--serif);font-style:italic;font-size:clamp(1.5rem,3vw,1.9rem);
+  line-height:1.3;color:var(--ink);overflow-wrap:anywhere;
+}
+.preview-to.is-empty{
+  font-family:var(--sans);font-style:normal;font-size:13px;letter-spacing:.02em;color:var(--muted);
+}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px}
+.row2 .field{margin-bottom:0}
+.field{margin:0 0 20px}
+.field:last-of-type{margin-bottom:18px}
+.field label,.field-label{
+  display:block;font-size:13px;font-weight:600;color:var(--ink-soft);margin:0 0 7px;
+}
+.optional{font-weight:400;color:var(--muted)}
 .form input,.form textarea{
-  display:block;width:100%;margin-top:7px;padding:12px 14px;border-radius:10px;
-  border:1px solid rgba(223,233,243,.14);background:rgba(3,8,12,.55);color:var(--ink);
-  font-family:var(--mono);font-size:13px;letter-spacing:.01em;outline:none;
+  display:block;width:100%;padding:12px 14px;border-radius:8px;
+  border:1px solid var(--line-strong);background:#fffdf8;color:var(--ink);
+  font-family:var(--sans);font-size:15px;line-height:1.5;outline:none;
   transition:border-color .15s,box-shadow .15s;
 }
-.form input::placeholder,.form textarea::placeholder{color:#4f6772}
-.form input:focus,.form textarea:focus{border-color:rgba(255,210,125,.55);box-shadow:0 0 0 3px rgba(255,210,125,.1)}
-.form textarea{resize:vertical;min-height:112px;line-height:1.6}
-.style-row{margin:0 0 18px}
-.style-label{display:block;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
-.style-chips{display:flex;flex-wrap:wrap;gap:7px}
+.form input::placeholder,.form textarea::placeholder{color:#9aa295}
+.form input:focus,.form textarea:focus{
+  border-color:var(--green);box-shadow:0 0 0 3px rgba(45,86,65,.12);
+}
+.form textarea{resize:vertical;min-height:150px;line-height:1.6}
+.style-row{border:0;padding:0;margin:0 0 20px}
+.styles{display:flex;flex-wrap:wrap;gap:8px}
 .style-chip{
-  font-family:var(--mono);font-size:11px;letter-spacing:.02em;color:var(--muted);
-  padding:8px 13px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.02);
-  cursor:pointer;transition:color .15s,border-color .15s,background .15s;
+  font-family:var(--sans);font-size:13px;font-weight:500;color:var(--ink-soft);
+  padding:8px 13px;border-radius:7px;border:1px solid var(--line-strong);
+  background:transparent;cursor:pointer;transition:background .15s,border-color .15s,color .15s;
 }
-.style-chip:hover{color:var(--ink);border-color:rgba(255,210,125,.35);background:rgba(255,210,125,.05)}
-.style-chip.is-on{color:#1b1204;background:linear-gradient(180deg,#ffe3aa,#f2be6c);border-color:transparent;font-weight:600;box-shadow:0 10px 24px -12px rgba(255,186,86,.5)}
+.style-chip:hover{border-color:var(--ink-soft);background:rgba(32,42,36,.04)}
+.style-chip.is-on{background:var(--green);border-color:var(--green);color:#fffaf1;font-weight:600}
 .style-chip:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
-.style-hint{margin:8px 0 0;font-size:10.5px;color:var(--dim);line-height:1.6}
-.chips{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 18px}
-.chip{
-  font-family:var(--mono);font-size:10.5px;letter-spacing:.02em;color:var(--muted);
-  padding:7px 11px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.02);
-  cursor:pointer;transition:color .15s,border-color .15s,background .15s;
+.field-note{margin:9px 0 0;font-size:12.5px;line-height:1.55;color:var(--muted)}
+.ideas{margin:0 0 22px;font-size:13px;color:var(--muted);line-height:1.9}
+.ideas .chip{
+  font:inherit;color:var(--ink-soft);background:none;border:0;padding:0;cursor:pointer;
+  text-decoration:underline;text-decoration-color:rgba(32,42,36,.35);text-underline-offset:3px;
 }
-.chip:hover{color:var(--ink);border-color:rgba(255,210,125,.35);background:rgba(255,210,125,.05)}
-.chip:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
-.form-foot{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
-.count{font-size:10.5px;letter-spacing:.08em;color:var(--dim)}
-.preview{position:relative}
-.preview-card{
-  position:relative;padding:46px 28px 40px;border-radius:18px;min-height:240px;
-  border:1px solid rgba(255,210,125,.18);
-  background:
-    radial-gradient(320px 220px at 50% 0%,rgba(255,190,100,.1),transparent 70%),
-    linear-gradient(180deg,#081019,#060c11);
-  box-shadow:0 30px 70px -40px rgba(0,0,0,.9),0 0 0 1px rgba(255,255,255,.02) inset;
-  display:flex;flex-direction:column;justify-content:center;
+.ideas .chip:hover{color:var(--red);text-decoration-color:currentColor}
+.ideas .chip:focus-visible{outline:2px solid var(--gold);outline-offset:2px;border-radius:2px}
+.form-foot{
+  display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;
+  border-top:1px solid var(--line);padding-top:20px;
 }
-.preview-card::before{content:"✦";position:absolute;top:14px;left:50%;transform:translateX(-50%);color:var(--gold);font-size:12px;opacity:.8}
-.preview-tag{position:absolute;top:14px;right:14px;font-size:9px;letter-spacing:.18em;text-transform:uppercase;color:var(--dim)}
-.preview-to{
-  margin:0;font-family:var(--serif);font-style:italic;font-size:clamp(1.35rem,2.4vw,1.7rem);
-  line-height:1.3;text-align:center;color:var(--gold);overflow-wrap:anywhere;
-}
-.preview-to.is-empty{font-family:var(--mono);font-style:normal;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim)}
-.preview-note{margin:12px 0 0;font-size:10.5px;color:var(--dim);letter-spacing:.03em;text-align:center}
+.count{font-family:var(--mono);font-size:11px;color:var(--muted)}
+.form-foot .btn{min-width:180px}
 .result{
-  display:flex;flex-wrap:wrap;gap:9px;align-items:center;margin-top:18px;padding:14px;
-  border:1px solid rgba(255,210,125,.2);border-radius:14px;background:rgba(255,210,125,.04);
+  max-width:680px;margin:24px auto 0;padding:20px 22px;
+  background:#eef3ea;border:1px solid rgba(45,86,65,.25);border-radius:14px;
 }
+.result-title{margin:0 0 2px;font-family:var(--serif);font-size:1.35rem;color:var(--ink)}
+.result-sub{margin:0 0 14px;font-size:13px;color:var(--muted)}
+.result-row{display:flex;flex-wrap:wrap;gap:9px;align-items:center}
 .result input{
-  flex:1 1 320px;min-width:0;padding:11px 13px;border-radius:9px;
-  border:1px solid rgba(223,233,243,.14);background:rgba(3,8,12,.6);color:#d9e7ee;
+  flex:1 1 260px;min-width:0;padding:10px 12px;border-radius:7px;
+  border:1px solid var(--line-strong);background:#fffdf8;color:var(--ink);
   font-family:var(--mono);font-size:11.5px;outline:none;
 }
-.result input:focus{border-color:rgba(255,210,125,.55)}
-.result .btn{padding:10px 16px;font-size:11.5px}
-.privacy{margin:14px 0 0;font-size:10.5px;color:var(--dim);letter-spacing:.03em;line-height:1.6}
-.privacy code{font-family:var(--mono);font-size:.95em;color:var(--muted)}
-.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
-footer{max-width:var(--maxw);margin:0 auto;padding:26px clamp(20px,4vw,48px) 36px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:10px 24px;justify-content:space-between;color:var(--dim);font-size:11px;letter-spacing:.04em;line-height:1.6}
-footer a{color:var(--muted);text-decoration:none;border-bottom:1px solid rgba(143,166,176,.3)}
-footer a:hover{color:var(--ink)}
+.result input:focus{border-color:var(--green);box-shadow:0 0 0 3px rgba(45,86,65,.12)}
+.result-actions{display:flex;flex-wrap:wrap;gap:8px}
+.result .btn{padding:10px 14px;font-size:13px}
+.privacy{
+  max-width:680px;margin:16px auto 0;font-size:12.5px;line-height:1.65;
+  color:var(--muted);text-align:center;
+}
+
+/* ---------- recipient view: a card, not a landing page ---------- */
+.t-card{display:none}
+.is-card .top nav{display:none}
+.is-card .create{display:none}
+.is-card.replying .create{display:block}
+.is-card .hero{
+  padding-top:clamp(18px,4vw,48px);padding-bottom:clamp(40px,6vw,72px);
+  grid-template-columns:minmax(0,1fr) minmax(0,440px);
+}
+.is-card .eyebrow{margin-bottom:20px}
+.is-card h1{font-size:clamp(2.8rem,5.4vw,4.7rem);margin-bottom:22px}
+.is-card .t-default{display:none}
+.is-card .t-card{display:block}
+.is-card .wish{max-width:34em;margin:0 0 28px}
+.is-card .wish-to{display:none}
+.is-card .wish blockquote{
+  margin:0 0 16px;font-family:var(--serif);font-size:clamp(1.3rem,1.9vw,1.55rem);
+  line-height:1.6;color:var(--ink-soft);white-space:pre-line;overflow-wrap:anywhere;
+}
+.is-card .wish-from{
+  margin:0;font-family:var(--serif);font-style:italic;font-size:1.05rem;color:var(--muted);
+}
+.is-card .wish-from span{color:var(--ink)}
+.is-card .lede{display:none}
+.is-card .hint{color:var(--muted)}
+.is-card .bg{
+  background:
+    radial-gradient(800px 600px at 78% 0%,rgba(179,135,63,.13),transparent 70%),
+    radial-gradient(700px 520px at 0% 90%,rgba(45,86,65,.09),transparent 70%),
+    linear-gradient(180deg,#f7f0e3 0%,#f2e9d9 100%);
+}
+.is-card .stage-caption{justify-content:center}
+.is-card .stage-caption span:last-child{display:none}
+.is-card .stage{box-shadow:none}
+.is-card .frame{box-shadow:0 30px 64px -34px rgba(32,42,36,.55)}
+body.is-card::after{
+  content:"";position:fixed;inset:14px;border:1px solid rgba(45,86,65,.16);
+  pointer-events:none;z-index:5;
+}
+
+/* ---------- about page ---------- */
+.about{
+  max-width:880px;margin:0 auto;
+  padding:clamp(34px,6vw,72px) clamp(20px,4vw,40px) clamp(56px,8vw,88px);
+}
+.about-head{max-width:720px;margin:0 0 clamp(36px,5vw,52px)}
+.about-head h1{font-size:clamp(2.9rem,5.6vw,4.8rem);margin-bottom:22px}
+.about-head .lede{max-width:38em;margin-bottom:0}
+.about h2{
+  font-family:var(--serif);font-weight:400;font-size:clamp(1.7rem,3vw,2.25rem);
+  letter-spacing:-.015em;line-height:1.15;margin:0 0 14px;
+}
+.about p{font-size:16px;line-height:1.72;color:var(--ink-soft);margin:0 0 18px}
+.about-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.62fr);gap:clamp(30px,5vw,56px);align-items:start}
+.acts{margin-top:8px}
+.act{
+  display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:14px;
+  padding:20px 0;border-top:1px solid var(--line);
+}
+.act-no{font-family:var(--serif);font-style:italic;font-size:1.2rem;color:var(--red);line-height:1.4}
+.act h3{font-family:var(--serif);font-weight:400;font-size:1.35rem;line-height:1.2;margin:0 0 5px}
+.act p{font-size:14.5px;line-height:1.65;color:var(--muted);margin:0}
+.act-time{font-family:var(--mono);font-size:10.5px;color:var(--muted);white-space:nowrap;padding-top:5px}
+
+.about-tree .light{color:#f2d27f}
+.about-tree .bauble{color:#e07b6c}
+.about-tree .bauble-b{color:#8fbdd9}
+.about-tree .trunk{color:#c9a97a}
+.about-aside{position:sticky;top:24px}
+.about-tree{
+  margin:0;padding:26px 20px;border-radius:12px;background:#14251e;color:#d7e4c7;
+  font-family:var(--mono);font-size:12.5px;line-height:1.3;text-align:center;
+  overflow:auto;box-shadow:0 24px 50px -34px rgba(20,37,30,.8);
+}
+.about-caption{
+  margin:10px 0 0;font-family:var(--mono);font-size:10.5px;color:var(--muted);text-align:center;
+}
+.about-section{max-width:720px;margin-top:clamp(40px,6vw,64px);padding-top:clamp(30px,4vw,44px);border-top:1px solid var(--line)}
+.about-section h2{margin-bottom:12px}
+.about-section p:last-child{margin-bottom:0}
+.about-section a{color:var(--green);text-decoration:underline;text-underline-offset:3px}
+.about-section a:hover{color:var(--ink)}
+.about-cta{display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px;margin-top:clamp(36px,5vw,52px)}
+.about-footer{
+  max-width:var(--maxw);margin:0 auto;padding:24px clamp(20px,4vw,40px) 36px;
+  border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:10px 24px;
+  justify-content:space-between;color:var(--muted);font-size:12.5px;
+}
+.about-footer a{color:var(--muted);text-decoration:none;border-bottom:1px solid var(--line-strong)}
+.about-footer a:hover{color:var(--ink)}
+
 #toast{
-  position:fixed;left:50%;bottom:26px;transform:translate(-50%,14px);z-index:10;
-  background:#0d1a22;border:1px solid rgba(255,210,125,.3);color:var(--gold);
-  font-size:12px;letter-spacing:.03em;padding:12px 18px;border-radius:999px;
-  box-shadow:0 18px 40px -12px rgba(0,0,0,.8);opacity:0;pointer-events:none;
+  position:fixed;left:50%;top:22px;transform:translate(-50%,-14px);z-index:30;
+  background:var(--ink);border:1px solid rgba(255,250,241,.14);color:var(--card);
+  font-size:13px;padding:12px 18px;border-radius:8px;
+  box-shadow:0 18px 40px -12px rgba(32,42,36,.55);opacity:0;pointer-events:none;
   transition:opacity .22s ease,transform .22s ease;
   max-width:calc(100vw - 32px);text-align:center;line-height:1.5;
 }
 #toast.show{opacity:1;transform:translate(-50%,0)}
+.sr-only{
+  position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;
+  clip:rect(0,0,0,0);white-space:nowrap;border:0;
+}
+
 @media (max-width:920px){
-  .hero{grid-template-columns:1fr;gap:36px;min-height:0;padding-top:8px}
-  .stage{justify-self:center;max-width:442px}
-  .copy{max-width:560px}
-  .steps{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .composer{grid-template-columns:1fr}
-  .preview-card{min-height:220px}
+  .hero{grid-template-columns:1fr;gap:40px}
+  .stage{justify-self:center;max-width:420px}
+  .copy{max-width:620px}
+  .is-card .hero{grid-template-columns:1fr;gap:32px}
+  .is-card .stage{order:2}
+  .about-grid{grid-template-columns:1fr}
+  .about-aside{position:static;max-width:360px;margin:0 auto;order:-1}
   .top nav a.hide-sm{display:none}
 }
-@media (max-width:560px){
-  .hero{padding-left:18px;padding-right:18px;gap:28px}
+@media (max-width:600px){
   .top{padding:18px}
-  .eyebrow{margin-bottom:20px}
-  h1{margin-bottom:20px}
-  .lede{margin-bottom:26px}
-  .steps{grid-template-columns:1fr}
-  .step .t{margin-bottom:14px}
-  .behind-head{padding-top:30px}
-  .bar{font-size:10px}
+  .top nav{gap:16px}
+  .hero{padding-left:18px;padding-right:18px;gap:32px}
+  .actions{gap:10px}
+  .hint{font-size:12.5px}
   .row2{grid-template-columns:1fr}
-  .result .btn{flex:1}
-  .create{padding-left:18px;padding-right:18px}
-  .wish{padding:18px 18px 16px}
+  .form{padding:22px 18px}
+  .preview{padding:16px}
+  .form-foot{flex-direction:column;align-items:stretch}
+  .form-foot .btn{width:100%}
+  .result{padding:18px}
+  .result-actions{width:100%}
+  .result-actions .btn{flex:1}
+  .is-card .hero{padding-left:22px;padding-right:22px}
+  body.is-card::after{inset:8px}
+  .about{padding-left:18px;padding-right:18px}
+  .act{grid-template-columns:30px minmax(0,1fr);gap:10px}
+  .act-time{grid-column:2;padding-top:0}
+  .about-footer{padding-left:18px;padding-right:18px}
 }
-/* ---------- recipient view: a card, not a landing page ---------- */
-.t-card{display:none}
-.is-card .top nav{display:none}
-.is-card .create,.is-card .behind{display:none}
-.is-card.replying .create{display:block}
-.is-card .hero{
-  grid-template-columns:minmax(0,1.04fr) minmax(0,.96fr);min-height:0;
-  padding-top:clamp(16px,3.5vw,48px);padding-bottom:clamp(32px,5vw,64px);
-}
-.is-card .eyebrow{margin-bottom:22px;letter-spacing:.22em}
-.is-card h1{font-size:clamp(2.7rem,5.6vw,4.8rem);margin-bottom:24px}
-.is-card h1 em{display:inline;padding-right:0}
-.is-card .t-default{display:none}
-.is-card .t-card{display:block}
-.is-card .wish{max-width:33em;margin:0 0 26px;padding:0;border:0;background:none;box-shadow:none}
-.is-card .wish::before{display:none}
-.is-card .wish-to{display:none}
-.is-card .wish blockquote{margin:0 0 18px;font-size:clamp(1.24rem,1.9vw,1.5rem);line-height:1.62;color:#f6eedd}
-.is-card .wish-from{font-size:11px;letter-spacing:.16em;color:#b9c9d1}
-.is-card .wish-from span{color:#f0f6f8}
-.is-card .actions{margin-bottom:16px}
-.is-card #replay{background:rgba(255,255,255,.03);color:var(--ink);border-color:rgba(223,233,243,.17);font-weight:400;box-shadow:none}
-.is-card #replay:hover{background:rgba(255,255,255,.07);border-color:rgba(223,233,243,.32);filter:none}
-.is-card #makeOwn{background:linear-gradient(180deg,#ffe3aa,#f2be6c);color:#1b1204;border-color:transparent;font-weight:600;box-shadow:0 14px 34px -12px rgba(255,186,86,.55)}
-.is-card #makeOwn:hover{filter:brightness(1.05);background:linear-gradient(180deg,#ffe9b9,#f5c678)}
-.is-card .hint{color:#6f8792}
-.is-card .bg{
-  background:
-    radial-gradient(760px 560px at 76% 8%,rgba(56,104,96,.34),transparent 66%),
-    radial-gradient(900px 640px at 8% 92%,rgba(28,66,70,.32),transparent 70%),
-    radial-gradient(680px 480px at 52% 62%,rgba(255,172,84,.11),transparent 72%),
-    linear-gradient(180deg,#04080b 0%,#081319 55%,#050b0f 100%);
-}
-.is-card .stage{box-shadow:0 46px 100px -32px rgba(0,0,0,.92),0 0 0 1px rgba(255,255,255,.02) inset,0 0 130px -30px rgba(255,178,88,.34)}
-.is-card footer{border-top-color:rgba(255,210,125,.12);color:#5e7681}
-.is-card .footer-links{display:none}
-@media (max-width:920px){
-  .is-card .hero{grid-template-columns:1fr;gap:30px}
-  .is-card .stage{order:2}
-  .is-card .copy{max-width:none}
-}
-@media (max-width:560px){
-  .is-card .hero{padding-top:10px}
-  .is-card h1{font-size:clamp(2.4rem,9vw,3.2rem)}
+@media (max-width:380px){
+  .top nav a.nav-cta{display:none}
+  .brand{font-size:1.08rem}
 }
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
-  .btn,.btn:hover{transform:none}
-  .bar .live i{animation:none}
+  .btn:active{transform:none}
 }
+
+
+.about p em{color:var(--red);font-style:italic}
 </style>
 </head>
 <body>
+<a class="skip" href="#main">Skip to content</a>
 <div class="bg" aria-hidden="true"></div>
 
 <header class="top">
-  <a class="brand" href="./"><span>✦</span><b>ASCII Christmas</b></a>
-  <nav>
-    <a class="nav-cta" href="#create">Create a card</a>
-    <a class="hide-sm" href="#how">How it works</a>
-    <a class="hide-sm" href="https://github.com/wert-coder/merry-christmas" target="_blank" rel="noopener">Source ↗</a>
+  <a class="brand" id="brand" href="./"><span aria-hidden="true">✦</span>ASCII Christmas</a>
+  <nav aria-label="Main">
+    <a href="about.html">About</a>
+    <a class="nav-cta" href="#create">Make a card</a>
   </nav>
 </header>
 
-<main>
+<main id="main">
   <section class="hero">
     <div class="copy">
-      <p class="eyebrow" id="eyebrow">A little holiday card · 2026</p>
+      <p class="eyebrow" id="eyebrow">Christmas 2026</p>
       <h1 id="pageTitle">
         <span class="t-default">Merry <em>Christmas</em></span>
         <span class="t-card" id="cardHello">Dear <em id="helloName">you</em>,</span>
@@ -327,133 +409,94 @@ footer a:hover{color:var(--ink)}
         <blockquote id="wishMsg"></blockquote>
         <p class="wish-from" id="wishFromLine"><span id="wishFrom"></span></p>
       </div>
-      <p class="lede" id="lede">A little tree drawn entirely in text characters. It grows from a snowcap, strings its own lights, spins in the falling snow — and says the rest itself. Give it half a minute.</p>
+      <p class="lede" id="lede">A little tree made of text characters, growing slowly in the snow. Watch it for half a minute, or send it to someone with a wish.</p>
       <div class="actions">
-        <button class="btn primary" id="replay" type="button">
+        <a class="btn primary" id="makeOwn" href="#create">Make a card</a>
+        <button class="btn secondary" id="replay" type="button">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>
-          Replay animation
+          Watch it again
         </button>
-        <button class="btn" id="share" type="button">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>
-          Share this card
-        </button>
-        <a class="btn" id="makeOwn" href="#create">Make your own</a>
+        <button class="btn quiet" id="share" type="button">Share this card</button>
       </div>
-      <p class="hint" id="hint">27-second loop · tap the tree any time to restart it. Best with sound off and curiosity on.</p>
+      <p class="hint" id="hint">Tap the tree any time to start it over.</p>
     </div>
 
-    <div class="stage">
-      <div class="bar">
-        <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
-        <span id="barName">tree.ascii</span>
-        <span class="live"><i></i>live</span>
+    <figure class="stage">
+      <div class="frame">
+        <div class="screen">
+          <canvas id="cv" aria-label="Animated 3D ASCII Christmas tree that grows, spins and lights up, drawn entirely in text characters. Tap to replay."></canvas>
+          <noscript><p style="padding:24px;color:#c5d4db;font-size:13px;line-height:1.7">This card is drawn live with JavaScript — enable it to watch the tree grow.</p></noscript>
+        </div>
       </div>
-      <div class="screen">
-        <canvas id="cv" aria-label="Animated 3D ASCII Christmas tree that grows, spins and lights up, drawn entirely in text characters. Tap to replay."></canvas>
-        <noscript><p style="padding:24px;color:#91a7b1;font-size:12px;line-height:1.7">This card is drawn live with JavaScript — enable it to watch the tree grow.</p></noscript>
-      </div>
-    </div>
+      <figcaption class="stage-caption"><span id="barName">tree.ascii</span><span>27-second loop</span></figcaption>
+    </figure>
   </section>
 
   <section class="create" id="create">
     <div class="create-head">
-      <p class="eyebrow">Make someone's night</p>
-      <h2>Send your own card</h2>
-      <p class="sub">Write a wish and get a short, private link. Whoever opens it sees your note beside the tree — no account, no app, nothing to install.</p>
+      <p class="kicker">Make one</p>
+      <h2>Send a Christmas card</h2>
+      <p class="sub">Write a wish, choose how it opens, and we'll make a short, private link. No account, no app.</p>
     </div>
 
     <div class="composer">
       <form class="form" id="cardForm" autocomplete="off">
-        <div class="row2">
-          <label for="to">To<input id="to" name="to" maxlength="40" placeholder="Their name" spellcheck="false"></label>
-          <label for="from">From<input id="from" name="from" maxlength="40" placeholder="Your name" spellcheck="false"></label>
+        <div class="preview" aria-label="Greeting preview">
+          <span class="preview-label">Your card begins</span>
+          <p class="preview-to" id="pvTo">Dear you,</p>
         </div>
-        <div class="style-row">
-          <span class="style-label" id="styleLabel">Style</span>
-          <div class="style-chips" role="group" aria-labelledby="styleLabel">
+        <div class="row2">
+          <div class="field">
+            <label for="to">To</label>
+            <input id="to" name="to" maxlength="40" placeholder="Their name" spellcheck="false">
+          </div>
+          <div class="field">
+            <label for="from">From <span class="optional">optional</span></label>
+            <input id="from" name="from" maxlength="40" placeholder="Your name" spellcheck="false">
+          </div>
+        </div>
+        <fieldset class="style-row">
+          <legend class="field-label">Greeting</legend>
+          <div class="styles" role="group" aria-label="Greeting style">
             <button type="button" class="style-chip is-on" aria-pressed="true" data-hi="Dear {name}," data-bye="— {from}">Classic</button>
             <button type="button" class="style-chip" aria-pressed="false" data-hi="Hey {name}," data-bye="— {from}">Casual</button>
             <button type="button" class="style-chip" aria-pressed="false" data-hi="Merry Christmas, {name}!" data-bye="With love, {from}">Festive</button>
             <button type="button" class="style-chip" aria-pressed="false" data-hi="{name}," data-bye="— {from}">Just the name</button>
             <button type="button" class="style-chip" aria-pressed="false" data-hi="" data-bye="— {from}">No greeting</button>
           </div>
-          <p class="style-hint">Leave <b>From</b> blank if you don't want a signature.</p>
+          <p class="field-note">“No greeting” starts straight with your wish. Leave From blank to skip the signature.</p>
+        </fieldset>
+        <div class="field">
+          <label for="msg">Your wish</label>
+          <textarea id="msg" name="msg" maxlength="240" rows="4" placeholder="Wishing you a Christmas full of warm light, good food, and the people you love…"></textarea>
         </div>
-        <label for="msg">Your wish<textarea id="msg" name="msg" maxlength="240" rows="4" placeholder="Wishing you a Christmas full of warm light, good food, and the people you love…"></textarea></label>
-        <div class="chips" aria-label="Wish ideas">
-          <button type="button" class="chip" data-wish="Wishing you a warm, quiet Christmas and a year that treats you kindly.">warm &amp; quiet</button>
-          <button type="button" class="chip" data-wish="May your days be merry, your cocoa be hot, and your Wi-Fi be strong.">merry &amp; cosy</button>
-          <button type="button" class="chip" data-wish="Here's to twinkling lights, long naps, and people who feel like home.">lights &amp; naps</button>
-          <button type="button" class="chip" data-wish="Merry Christmas! Thanks for being one of my favourite humans.">favourite human</button>
-        </div>
+        <p class="ideas">Need a start? <button type="button" class="chip" data-wish="Wishing you a warm, quiet Christmas and a year that treats you kindly.">warm &amp; quiet</button> · <button type="button" class="chip" data-wish="May your days be merry, your cocoa be hot, and your Wi-Fi be strong.">merry &amp; cosy</button> · <button type="button" class="chip" data-wish="Here's to twinkling lights, long naps, and people who feel like home.">lights &amp; naps</button> · <button type="button" class="chip" data-wish="Merry Christmas! Thanks for being one of my favourite humans.">favourite human</button></p>
         <div class="form-foot">
           <span class="count" id="count">0 / 240</span>
-          <button class="btn primary" id="submitBtn" type="submit">Create share link</button>
+          <button class="btn primary" id="submitBtn" type="submit">Create the link</button>
         </div>
       </form>
-
-      <aside class="preview" aria-label="Card preview">
-        <div class="preview-card">
-          <span class="preview-tag">preview</span>
-          <p class="preview-to" id="pvTo">Dear you,</p>
-        </div>
-        <p class="preview-note">Just the headline — your wish stays on their card.</p>
-      </aside>
     </div>
 
     <div class="result" id="result" hidden>
-      <label class="sr-only" for="cardUrl">Your share link</label>
-      <input id="cardUrl" readonly>
-      <button class="btn primary" id="copyCard" type="button">Copy link</button>
-      <button class="btn" id="shareCard" type="button">Share</button>
-      <a class="btn" id="openCard" href="#" target="_blank" rel="noopener">Open</a>
-    </div>
-    <p class="privacy">Your wish is saved behind a short, private link — no accounts, no public feed. Only people with the link can open it, and cards rest after a year.</p>
-  </section>
-
-  <section class="behind" id="how">
-    <div class="behind-head">
-      <div>
-        <h2>What you're watching</h2>
-        <p class="sub">One loop, four little acts. Every point, light, bauble and letter is drawn live in your browser — one character at a time.</p>
-      </div>
-      <div class="stats" aria-label="Facts about the animation">
-        <span>0 images</span>
-        <span>1 HTML file</span>
-        <span>27 s loop</span>
+      <p class="result-title">Your card is ready.</p>
+      <p class="result-sub">Copy the link and send it to someone you like.</p>
+      <div class="result-row">
+        <label class="sr-only" for="cardUrl">Your share link</label>
+        <input id="cardUrl" readonly>
+        <div class="result-actions">
+          <button class="btn primary" id="copyCard" type="button">Copy link</button>
+          <button class="btn secondary" id="shareCard" type="button">Share</button>
+          <a class="btn quiet" id="openCard" href="#" target="_blank" rel="noopener">Open</a>
+        </div>
       </div>
     </div>
-    <div class="steps">
-      <article class="step">
-        <div class="t"><span>00 — 06 s</span><b>act i</b></div>
-        <h3>It grows</h3>
-        <p>A tiny trunk starts in the snow. A snow-capped mound swells, rises and stretches into five tiers of foliage — every needle a character, sitting on a slowly turning 3D cone.</p>
-      </article>
-      <article class="step">
-        <div class="t"><span>05 — 14 s</span><b>act ii</b></div>
-        <h3>It dresses up</h3>
-        <p>Five strings of lights spiral around the tiers and start to twinkle. Warm bulbs pop in across the branches, then glossy red, gold and blue baubles settle in one glyph at a time.</p>
-      </article>
-      <article class="step">
-        <div class="t"><span>14 — 19 s</span><b>act iii</b></div>
-        <h3>It shines</h3>
-        <p>A faceted gold star snaps on at the top and throws light out of its points, snow clings to the outer branches, and the whole tree warms up as the night deepens around it.</p>
-      </article>
-      <article class="step">
-        <div class="t"><span>19 — 27 s</span><b>act iv</b></div>
-        <h3>It says it</h3>
-        <p>A block-lettered <em>MERRY CHRISTMAS</em> wipes in across the snow beneath the tree. Then everything fades back to a single speck of trunk, and the loop begins again.</p>
-      </article>
-    </div>
+    <p class="privacy">Your wish is saved behind a short, private link. Only people with the link can open it, and cards rest after a year.</p>
   </section>
 </main>
 
-<footer>
-  <span id="footNote">An ASCII Christmas tree · drawn with text characters &amp; canvas.</span>
-  <span class="footer-links">December 2026 · <a href="#create">make a card</a> · <a href="https://github.com/wert-coder/merry-christmas" target="_blank" rel="noopener">source</a></span>
-</footer>
-
 <div id="toast" role="status" aria-live="polite"></div>
+
 
 <script>
 /* ===== your animation (unchanged) ===== */
@@ -708,7 +751,7 @@ build();requestAnimationFrame(frame);
     eyebrow:$('eyebrow'),lede:$('lede'),wish:$('wish'),wishTo:$('wishTo'),
     wishMsg:$('wishMsg'),wishFromLine:$('wishFromLine'),wishFrom:$('wishFrom'),
     h1:$('pageTitle'),cardHello:$('cardHello'),hint:$('hint'),barName:$('barName'),
-    makeOwn:$('makeOwn'),share:$('share'),replay:$('replay'),footNote:$('footNote')
+    makeOwn:$('makeOwn'),share:$('share'),replay:$('replay')
   };
 
   function renderGreeting(template,name){
@@ -736,12 +779,11 @@ build();requestAnimationFrame(frame);
       el.h1.hidden=false;
       el.wish.hidden=true;
       el.lede.hidden=false;
-      el.eyebrow.textContent='A little holiday card · 2026';
-      el.hint.textContent='27-second loop · tap the tree any time to restart it. Best with sound off and curiosity on.';
+      el.eyebrow.textContent='Christmas 2026';
+      el.hint.textContent='Tap the tree any time to start it over.';
       el.barName.textContent='tree.ascii';
-      el.makeOwn.textContent='Make your own';
+      el.makeOwn.textContent='Make a card';
       el.makeOwn.dataset.reply='';
-      el.footNote.textContent='An ASCII Christmas tree · drawn with text characters & canvas.';
       document.title='ASCII Christmas Tree 🎄';
       setMeta('description','A little Christmas card made of text characters — watch a 3D ASCII tree grow, light up and spin in the snow. Send one with your own wish.');
       return;
@@ -755,12 +797,12 @@ build();requestAnimationFrame(frame);
     var sign=signText(from,bye);
     el.wishFromLine.hidden=!sign;
     el.wishFrom.textContent=sign;
-    el.eyebrow.textContent='A Christmas card · 2026';
+    el.eyebrow.textContent='A Christmas card for you';
     el.hint.textContent='Tap the tree any time to watch it again.';
     el.barName.textContent='for-'+(slug(to||'you')||'you')+'.ascii';
-    el.makeOwn.textContent=from?'Send one back':'Make your own';
+    el.makeOwn.textContent=from?'Send one back':'Make your own card';
     el.makeOwn.dataset.reply=from||'';
-    el.footNote.textContent='Made with a little code and a lot of warmth.';
+    if(/^\/c\//.test(location.pathname)){var brand=$('brand');if(brand)brand.href='/'}
     var t=to?'A Christmas wish for '+to+' 🎄':'A Christmas wish 🎄';
     document.title=t;
     var desc=oneLine(text).slice(0,200);
@@ -912,10 +954,10 @@ build();requestAnimationFrame(frame);
     if(navigator.share){
       return navigator.share({title:title,text:text,url:url}).catch(function(err){
         if(err&&err.name==='AbortError')return;
-        copyText(url).then(function(ok){if(ok)toast('Link copied — send it to someone 🎄')});
+        copyText(url).then(function(ok){if(ok)toast('Link copied. Send it to someone.')});
       });
     }
-    return copyText(url).then(function(ok){toast(ok?'Link copied — send it to someone 🎄':'Copy the link from the box')});
+    return copyText(url).then(function(ok){toast(ok?'Link copied. Send it to someone.':'Copy the link from the box.')});
   }
 
   form.addEventListener('submit',function(e){
@@ -923,7 +965,7 @@ build();requestAnimationFrame(frame);
     if(creating)return;
     var to=toI.value.trim().slice(0,40),from=fromI.value.trim().slice(0,40),msg=msgI.value.trim();
     var hi=wording.hi,bye=wording.bye;
-    if(!msg){msgI.focus();toast('Write a wish first 🎄');return}
+    if(!msg){msgI.focus();toast('Write a wish first.');return}
     creating=true;
     var label=submitBtn.textContent;
     submitBtn.disabled=true;
@@ -936,7 +978,7 @@ build();requestAnimationFrame(frame);
       cardUrl.select();
       try{result.scrollIntoView({behavior:'smooth',block:'nearest'})}catch(err){}
       copyText(url).then(function(ok){
-        toast(ok?'Card created & link copied 🎄':'Card created — copy the link below');
+        toast(ok?'Card created and link copied.':'Card created. Copy the link below.');
       });
     }
     createShortLink(to,from,msg,hi,bye).then(function(url){
@@ -952,15 +994,15 @@ build();requestAnimationFrame(frame);
 
   copyBtn.addEventListener('click',function(){
     if(!cardUrl.value)return;
-    copyText(cardUrl.value).then(function(ok){toast(ok?'Link copied 🎄':'Copy the link from the box')});
+    copyText(cardUrl.value).then(function(ok){toast(ok?'Link copied.':'Copy the link from the box.')});
   });
   shareBtn.addEventListener('click',function(){
     if(!cardUrl.value)return;
     var to=toI.value.trim();
-    shareLink(cardUrl.value,to?'A Christmas wish for '+to+' 🎄':'A Christmas wish 🎄','A little Christmas card made of text characters 🎄');
+    shareLink(cardUrl.value,to?'A Christmas wish for '+to:'A Christmas wish','A little Christmas card made of text characters.');
   });
   el.share.addEventListener('click',function(){
-    shareLink(currentShareUrl(),document.title||'A Christmas wish 🎄','A little Christmas card made of text characters 🎄');
+    shareLink(currentShareUrl(),document.title||'A Christmas wish','A little Christmas card made of text characters.');
   });
   el.replay.addEventListener('click',function(){
     var cv=document.getElementById('cv');
