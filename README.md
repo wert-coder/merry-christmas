@@ -15,11 +15,12 @@ opens it gets a clean little greeting card with your note beside the tree.
 - **The card maker** — fill in *To*, *From* and a wish (or pick one of the
   preset wishes) and create a share link. There's a live preview beside the
   form, and one tap copies or shares the link.
-- **Editable wording** — the greeting and sign-off are yours to change.
-  Defaults are `Dear {name},` and `— {from}`; quick presets cover *Hey*,
-  *just the name*, *With love*, *From*, and *none*. Put `{name}` / `{from}`
-  wherever the names should go, or clear a field to drop that line. Existing
-  cards without saved wording still use the defaults.
+- **Simple style choices** — one row of plain-language options instead of
+  template syntax: *Classic* (“Dear Maya,”), *Casual* (“Hey Maya,”),
+  *Festive* (“Merry Christmas, Maya!” with “With love, Anup”), *Just the
+  name* (“Maya,”), or *No greeting*. Leave *From* blank if you don't want a
+  signature. The live preview updates as you tap. Existing cards without
+  saved wording still use the classic default.
 - **Short private links** — a card is saved in Cloudflare KV under a random
   10-character id and shared as `https://…/c/<id>`. The URL doesn't contain
   the names or the message. Cards expire after a year.

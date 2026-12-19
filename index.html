@@ -160,19 +160,18 @@ h1 em{display:block;font-style:italic;color:var(--gold);padding-right:.06em}
 .form input::placeholder,.form textarea::placeholder{color:#4f6772}
 .form input:focus,.form textarea:focus{border-color:rgba(255,210,125,.55);box-shadow:0 0 0 3px rgba(255,210,125,.1)}
 .form textarea{resize:vertical;min-height:112px;line-height:1.6}
-.wording{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:0 0 6px}
-.form .wording-field label{display:block;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:0 0 7px}
-.form .wording-field input{margin-top:0}
-.presets{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}
-.presets button{
-  font-family:var(--mono);font-size:9.5px;letter-spacing:.02em;color:var(--dim);
-  padding:3px 8px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.02);
+.style-row{margin:0 0 18px}
+.style-label{display:block;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
+.style-chips{display:flex;flex-wrap:wrap;gap:7px}
+.style-chip{
+  font-family:var(--mono);font-size:11px;letter-spacing:.02em;color:var(--muted);
+  padding:8px 13px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.02);
   cursor:pointer;transition:color .15s,border-color .15s,background .15s;
 }
-.presets button:hover{color:var(--ink);border-color:rgba(255,210,125,.35);background:rgba(255,210,125,.05)}
-.presets button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
-.field-hint{margin:8px 0 18px;font-size:10.5px;color:var(--dim);line-height:1.65;letter-spacing:.02em}
-.field-hint code{font-family:var(--mono);color:var(--gold);font-size:.95em}
+.style-chip:hover{color:var(--ink);border-color:rgba(255,210,125,.35);background:rgba(255,210,125,.05)}
+.style-chip.is-on{color:#1b1204;background:linear-gradient(180deg,#ffe3aa,#f2be6c);border-color:transparent;font-weight:600;box-shadow:0 10px 24px -12px rgba(255,186,86,.5)}
+.style-chip:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.style-hint{margin:8px 0 0;font-size:10.5px;color:var(--dim);line-height:1.6}
 .chips{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 18px}
 .chip{
   font-family:var(--mono);font-size:10.5px;letter-spacing:.02em;color:var(--muted);
@@ -245,7 +244,6 @@ footer a:hover{color:var(--ink)}
   .behind-head{padding-top:30px}
   .bar{font-size:10px}
   .row2{grid-template-columns:1fr}
-  .wording{grid-template-columns:1fr}
   .result .btn{flex:1}
   .create{padding-left:18px;padding-right:18px}
   .wish{padding:18px 18px 16px}
@@ -368,29 +366,17 @@ footer a:hover{color:var(--ink)}
           <label for="to">To<input id="to" name="to" maxlength="40" placeholder="Their name" spellcheck="false"></label>
           <label for="from">From<input id="from" name="from" maxlength="40" placeholder="Your name" spellcheck="false"></label>
         </div>
-        <div class="wording">
-          <div class="wording-field">
-            <label for="hi">Greeting</label>
-            <input id="hi" name="hi" maxlength="60" value="Dear {name}," spellcheck="false">
-            <div class="presets" aria-label="Greeting presets">
-              <button type="button" data-target="hi" data-value="Dear {name},">Dear</button>
-              <button type="button" data-target="hi" data-value="Hey {name},">Hey</button>
-              <button type="button" data-target="hi" data-value="{name},">Just the name</button>
-              <button type="button" data-target="hi" data-value="">None</button>
-            </div>
+        <div class="style-row">
+          <span class="style-label" id="styleLabel">Style</span>
+          <div class="style-chips" role="group" aria-labelledby="styleLabel">
+            <button type="button" class="style-chip is-on" aria-pressed="true" data-hi="Dear {name}," data-bye="— {from}">Classic</button>
+            <button type="button" class="style-chip" aria-pressed="false" data-hi="Hey {name}," data-bye="— {from}">Casual</button>
+            <button type="button" class="style-chip" aria-pressed="false" data-hi="Merry Christmas, {name}!" data-bye="With love, {from}">Festive</button>
+            <button type="button" class="style-chip" aria-pressed="false" data-hi="{name}," data-bye="— {from}">Just the name</button>
+            <button type="button" class="style-chip" aria-pressed="false" data-hi="" data-bye="— {from}">No greeting</button>
           </div>
-          <div class="wording-field">
-            <label for="bye">Sign-off</label>
-            <input id="bye" name="bye" maxlength="60" value="— {from}" spellcheck="false">
-            <div class="presets" aria-label="Sign-off presets">
-              <button type="button" data-target="bye" data-value="— {from}">—</button>
-              <button type="button" data-target="bye" data-value="With love, {from}">With love</button>
-              <button type="button" data-target="bye" data-value="From {from}">From</button>
-              <button type="button" data-target="bye" data-value="">None</button>
-            </div>
-          </div>
+          <p class="style-hint">Leave <b>From</b> blank if you don't want a signature.</p>
         </div>
-        <p class="field-hint">Use <code>{name}</code> in the greeting and <code>{from}</code> in the sign-off. Clear a field to leave that line out.</p>
         <label for="msg">Your wish<textarea id="msg" name="msg" maxlength="240" rows="4" placeholder="Wishing you a Christmas full of warm light, good food, and the people you love…"></textarea></label>
         <div class="chips" aria-label="Wish ideas">
           <button type="button" class="chip" data-wish="Wishing you a warm, quiet Christmas and a year that treats you kindly.">warm &amp; quiet</button>
@@ -409,7 +395,7 @@ footer a:hover{color:var(--ink)}
           <span class="preview-tag">preview</span>
           <p class="preview-to" id="pvTo">Dear you,</p>
           <p class="preview-msg" id="pvMsg">Your wish shows up here…</p>
-          <p class="preview-from" id="pvFrom">— someone</p>
+          <p class="preview-from" id="pvFrom" hidden>— someone</p>
         </div>
         <p class="preview-note">This is the card they'll open.</p>
       </aside>
@@ -810,14 +796,14 @@ build();requestAnimationFrame(frame);
   applyCard(card.to,card.from,card.msg,card.hi,card.bye);
 
   var form=$('cardForm'),toI=$('to'),fromI=$('from'),msgI=$('msg'),count=$('count');
-  var hiI=$('hi'),byeI=$('bye');
+  var wording={hi:DEFAULT_HI,bye:DEFAULT_BYE};
   var pvTo=$('pvTo'),pvMsg=$('pvMsg'),pvFrom=$('pvFrom');
   var result=$('result'),cardUrl=$('cardUrl'),copyBtn=$('copyCard'),shareBtn=$('shareCard'),openCard=$('openCard');
   var submitBtn=$('submitBtn'),creating=false;
 
   function syncPreview(){
     var to=toI.value.trim(),from=fromI.value.trim(),msg=msgI.value.trim();
-    var hi=greetingText(to,hiI.value),sign=signText(from,byeI.value);
+    var hi=greetingText(to,wording.hi),sign=signText(from,wording.bye);
     pvTo.textContent=hi;
     pvTo.hidden=!hi;
     pvMsg.textContent=msg||'Your wish shows up here…';
@@ -825,7 +811,7 @@ build();requestAnimationFrame(frame);
     pvFrom.hidden=!sign;
     count.textContent=msg.length+' / 240';
   }
-  [toI,fromI,msgI,hiI,byeI].forEach(function(i){i.addEventListener('input',syncPreview)});
+  [toI,fromI,msgI].forEach(function(i){i.addEventListener('input',syncPreview)});
   syncPreview();
 
   Array.prototype.forEach.call(document.querySelectorAll('.chip'),function(chip){
@@ -836,12 +822,16 @@ build();requestAnimationFrame(frame);
     });
   });
 
-  Array.prototype.forEach.call(document.querySelectorAll('.presets button'),function(btn){
-    btn.addEventListener('click',function(){
-      var target=btn.getAttribute('data-target');
-      var input=target==='bye'?byeI:hiI;
-      input.value=btn.getAttribute('data-value')||'';
-      input.focus();
+  var styleChips=document.querySelectorAll('.style-chip');
+  Array.prototype.forEach.call(styleChips,function(chip){
+    chip.addEventListener('click',function(){
+      Array.prototype.forEach.call(styleChips,function(other){
+        var on=other===chip;
+        other.classList.toggle('is-on',on);
+        other.setAttribute('aria-pressed',on?'true':'false');
+      });
+      wording.hi=chip.getAttribute('data-hi')||'';
+      wording.bye=chip.getAttribute('data-bye')||DEFAULT_BYE;
       syncPreview();
     });
   });
@@ -935,7 +925,7 @@ build();requestAnimationFrame(frame);
     e.preventDefault();
     if(creating)return;
     var to=toI.value.trim().slice(0,40),from=fromI.value.trim().slice(0,40),msg=msgI.value.trim();
-    var hi=hiI.value.trim().slice(0,60),bye=byeI.value.trim().slice(0,60);
+    var hi=wording.hi,bye=wording.bye;
     if(!msg){msgI.focus();toast('Write a wish first 🎄');return}
     creating=true;
     var label=submitBtn.textContent;
