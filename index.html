@@ -184,7 +184,7 @@ h1 em{display:block;font-style:italic;color:var(--gold);padding-right:.06em}
 .count{font-size:10.5px;letter-spacing:.08em;color:var(--dim)}
 .preview{position:relative}
 .preview-card{
-  position:relative;padding:32px 24px 26px;border-radius:18px;min-height:300px;
+  position:relative;padding:46px 28px 40px;border-radius:18px;min-height:240px;
   border:1px solid rgba(255,210,125,.18);
   background:
     radial-gradient(320px 220px at 50% 0%,rgba(255,190,100,.1),transparent 70%),
@@ -194,9 +194,11 @@ h1 em{display:block;font-style:italic;color:var(--gold);padding-right:.06em}
 }
 .preview-card::before{content:"✦";position:absolute;top:14px;left:50%;transform:translateX(-50%);color:var(--gold);font-size:12px;opacity:.8}
 .preview-tag{position:absolute;top:14px;right:14px;font-size:9px;letter-spacing:.18em;text-transform:uppercase;color:var(--dim)}
-.preview-to{margin:0 0 10px;font-family:var(--serif);font-style:italic;font-size:1.14rem;color:var(--gold);overflow-wrap:anywhere}
-.preview-msg{margin:0 0 14px;font-family:var(--serif);font-size:1.06rem;line-height:1.55;color:#e8e0cf;white-space:pre-line;overflow-wrap:anywhere}
-.preview-from{margin:0;font-size:10px;letter-spacing:.1em;color:var(--muted);overflow-wrap:anywhere}
+.preview-to{
+  margin:0;font-family:var(--serif);font-style:italic;font-size:clamp(1.35rem,2.4vw,1.7rem);
+  line-height:1.3;text-align:center;color:var(--gold);overflow-wrap:anywhere;
+}
+.preview-to.is-empty{font-family:var(--mono);font-style:normal;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim)}
 .preview-note{margin:12px 0 0;font-size:10.5px;color:var(--dim);letter-spacing:.03em;text-align:center}
 .result{
   display:flex;flex-wrap:wrap;gap:9px;align-items:center;margin-top:18px;padding:14px;
@@ -394,10 +396,8 @@ footer a:hover{color:var(--ink)}
         <div class="preview-card">
           <span class="preview-tag">preview</span>
           <p class="preview-to" id="pvTo">Dear you,</p>
-          <p class="preview-msg" id="pvMsg">Your wish shows up here…</p>
-          <p class="preview-from" id="pvFrom" hidden>— someone</p>
         </div>
-        <p class="preview-note">This is the card they'll open.</p>
+        <p class="preview-note">Just the headline — your wish stays on their card.</p>
       </aside>
     </div>
 
@@ -797,18 +797,15 @@ build();requestAnimationFrame(frame);
 
   var form=$('cardForm'),toI=$('to'),fromI=$('from'),msgI=$('msg'),count=$('count');
   var wording={hi:DEFAULT_HI,bye:DEFAULT_BYE};
-  var pvTo=$('pvTo'),pvMsg=$('pvMsg'),pvFrom=$('pvFrom');
+  var pvTo=$('pvTo');
   var result=$('result'),cardUrl=$('cardUrl'),copyBtn=$('copyCard'),shareBtn=$('shareCard'),openCard=$('openCard');
   var submitBtn=$('submitBtn'),creating=false;
 
   function syncPreview(){
-    var to=toI.value.trim(),from=fromI.value.trim(),msg=msgI.value.trim();
-    var hi=greetingText(to,wording.hi),sign=signText(from,wording.bye);
-    pvTo.textContent=hi;
-    pvTo.hidden=!hi;
-    pvMsg.textContent=msg||'Your wish shows up here…';
-    pvFrom.textContent=sign;
-    pvFrom.hidden=!sign;
+    var to=toI.value.trim(),msg=msgI.value.trim();
+    var hi=greetingText(to,wording.hi);
+    pvTo.textContent=hi||'No greeting';
+    pvTo.classList.toggle('is-empty',!hi);
     count.textContent=msg.length+' / 240';
   }
   [toI,fromI,msgI].forEach(function(i){i.addEventListener('input',syncPreview)});
