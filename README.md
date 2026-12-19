@@ -15,6 +15,11 @@ opens it gets a clean little greeting card with your note beside the tree.
 - **The card maker** — fill in *To*, *From* and a wish (or pick one of the
   preset wishes) and create a share link. There's a live preview beside the
   form, and one tap copies or shares the link.
+- **Editable wording** — the greeting and sign-off are yours to change.
+  Defaults are `Dear {name},` and `— {from}`; quick presets cover *Hey*,
+  *just the name*, *With love*, *From*, and *none*. Put `{name}` / `{from}`
+  wherever the names should go, or clear a field to drop that line. Existing
+  cards without saved wording still use the defaults.
 - **Short private links** — a card is saved in Cloudflare KV under a random
   10-character id and shared as `https://…/c/<id>`. The URL doesn't contain
   the names or the message. Cards expire after a year.
@@ -36,6 +41,8 @@ opens it gets a clean little greeting card with your note beside the tree.
 
 The earlier `?to=…&from=…&msg=…` links still work; the Worker reads those
 params and the page renders them as a card. New links use `/c/<id>`.
+Optional `hi` and `bye` params carry custom greeting / sign-off wording
+(for example `hi=Hey+{name},&bye=With+love,+{from}`).
 
 ## Run locally
 
@@ -66,7 +73,7 @@ Routes handled by `worker.js`:
 | route | what it does |
 | --- | --- |
 | `GET /` | the page; injects meta from a legacy `?to`/`msg` link if present |
-| `POST /api/cards` | validates `{to, from, msg}`, stores the card in KV, returns `{id, url}` |
+| `POST /api/cards` | validates `{to, from, msg, hi, bye}`, stores the card in KV, returns `{id, url}` |
 | `GET /c/<id>` | renders the card with its saved wish and personalized meta |
 | `GET /og.jpg` | 1200×630 social preview image |
 | `GET /robots.txt` | allows the landing page, disallows `/c/` and `/api/` |

@@ -6,7 +6,7 @@ const OG_BYTES = new Uint8Array(ogImage);
 const ID_ALPHABET = "23456789abcdefghjkmnpqrstuvwxyz";
 const ID_LENGTH = 10;
 const CARD_TTL = 60 * 60 * 24 * 365; // one year
-const MAX = { to: 40, from: 40, msg: 240 };
+const MAX = { to: 40, from: 40, msg: 240, hi: 60, bye: 60 };
 
 const BASE_HEADERS = {
   "x-content-type-options": "nosniff",
@@ -78,6 +78,8 @@ async function readCard(env, id) {
       to: normalize(card.to, MAX.to),
       from: normalize(card.from, MAX.from),
       msg: normalize(card.msg, MAX.msg),
+      hi: typeof card.hi === "string" ? oneLine(normalize(card.hi, MAX.hi)) : null,
+      bye: typeof card.bye === "string" ? oneLine(normalize(card.bye, MAX.bye)) : null,
     };
   } catch {
     return null;
@@ -95,7 +97,10 @@ function generateId() {
 }
 
 function cardDataScript(card) {
-  const json = JSON.stringify({ to: card.to || "", from: card.from || "", msg: card.msg || "" })
+  const payload = { to: card.to || "", from: card.from || "", msg: card.msg || "" };
+  if (typeof card.hi === "string") payload.hi = card.hi;
+  if (typeof card.bye === "string") payload.bye = card.bye;
+  const json = JSON.stringify(payload)
     .replace(/</g, "\\u003c")
     .replace(/>/g, "\\u003e")
     .replace(/&/g, "\\u0026")
@@ -286,6 +291,8 @@ async function createCard(request, env, url) {
   }
 
   const card = { v: 1, to, from, msg, at: Date.now() };
+  if (typeof body.hi === "string") card.hi = oneLine(normalize(body.hi, MAX.hi));
+  if (typeof body.bye === "string") card.bye = oneLine(normalize(body.bye, MAX.bye));
   try {
     await env.CARDS.put(id, JSON.stringify(card), { expirationTtl: CARD_TTL });
   } catch {

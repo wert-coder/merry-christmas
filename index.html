@@ -93,7 +93,7 @@ h1 em{display:block;font-style:italic;color:var(--gold);padding-right:.06em}
 .wish::before{content:"";position:absolute;left:24px;top:0;width:46px;height:1px;background:linear-gradient(90deg,var(--gold),transparent)}
 .wish-to{margin:0 0 10px;font-family:var(--serif);font-style:italic;font-size:clamp(1.16rem,1.8vw,1.36rem);color:var(--gold)}
 .wish blockquote{margin:0 0 14px;font-family:var(--serif);font-size:clamp(1.16rem,1.9vw,1.42rem);line-height:1.55;color:#f1e9d8;white-space:pre-line;overflow-wrap:anywhere}
-.wish-from{margin:0;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.wish-from{margin:0;font-size:10.5px;letter-spacing:.1em;color:var(--muted)}
 .wish-from span{color:var(--ink)}
 .actions{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 20px}
 .actions .btn{padding:12px 18px;font-size:12px}
@@ -160,6 +160,19 @@ h1 em{display:block;font-style:italic;color:var(--gold);padding-right:.06em}
 .form input::placeholder,.form textarea::placeholder{color:#4f6772}
 .form input:focus,.form textarea:focus{border-color:rgba(255,210,125,.55);box-shadow:0 0 0 3px rgba(255,210,125,.1)}
 .form textarea{resize:vertical;min-height:112px;line-height:1.6}
+.wording{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:0 0 6px}
+.form .wording-field label{display:block;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:0 0 7px}
+.form .wording-field input{margin-top:0}
+.presets{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}
+.presets button{
+  font-family:var(--mono);font-size:9.5px;letter-spacing:.02em;color:var(--dim);
+  padding:3px 8px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.02);
+  cursor:pointer;transition:color .15s,border-color .15s,background .15s;
+}
+.presets button:hover{color:var(--ink);border-color:rgba(255,210,125,.35);background:rgba(255,210,125,.05)}
+.presets button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.field-hint{margin:8px 0 18px;font-size:10.5px;color:var(--dim);line-height:1.65;letter-spacing:.02em}
+.field-hint code{font-family:var(--mono);color:var(--gold);font-size:.95em}
 .chips{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 18px}
 .chip{
   font-family:var(--mono);font-size:10.5px;letter-spacing:.02em;color:var(--muted);
@@ -184,7 +197,7 @@ h1 em{display:block;font-style:italic;color:var(--gold);padding-right:.06em}
 .preview-tag{position:absolute;top:14px;right:14px;font-size:9px;letter-spacing:.18em;text-transform:uppercase;color:var(--dim)}
 .preview-to{margin:0 0 10px;font-family:var(--serif);font-style:italic;font-size:1.14rem;color:var(--gold);overflow-wrap:anywhere}
 .preview-msg{margin:0 0 14px;font-family:var(--serif);font-size:1.06rem;line-height:1.55;color:#e8e0cf;white-space:pre-line;overflow-wrap:anywhere}
-.preview-from{margin:0;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);overflow-wrap:anywhere}
+.preview-from{margin:0;font-size:10px;letter-spacing:.1em;color:var(--muted);overflow-wrap:anywhere}
 .preview-note{margin:12px 0 0;font-size:10.5px;color:var(--dim);letter-spacing:.03em;text-align:center}
 .result{
   display:flex;flex-wrap:wrap;gap:9px;align-items:center;margin-top:18px;padding:14px;
@@ -232,6 +245,7 @@ footer a:hover{color:var(--ink)}
   .behind-head{padding-top:30px}
   .bar{font-size:10px}
   .row2{grid-template-columns:1fr}
+  .wording{grid-template-columns:1fr}
   .result .btn{flex:1}
   .create{padding-left:18px;padding-right:18px}
   .wish{padding:18px 18px 16px}
@@ -304,14 +318,14 @@ footer a:hover{color:var(--ink)}
   <section class="hero">
     <div class="copy">
       <p class="eyebrow" id="eyebrow">A little holiday card · 2026</p>
-      <h1>
+      <h1 id="pageTitle">
         <span class="t-default">Merry <em>Christmas</em></span>
-        <span class="t-card">Dear <em id="helloName">you</em>,</span>
+        <span class="t-card" id="cardHello">Dear <em id="helloName">you</em>,</span>
       </h1>
       <div class="wish" id="wish" hidden>
         <p class="wish-to">Dear <span id="wishTo">you</span>,</p>
         <blockquote id="wishMsg"></blockquote>
-        <p class="wish-from" id="wishFromLine">— <span id="wishFrom"></span></p>
+        <p class="wish-from" id="wishFromLine"><span id="wishFrom"></span></p>
       </div>
       <p class="lede" id="lede">A little tree drawn entirely in text characters. It grows from a snowcap, strings its own lights, spins in the falling snow — and says the rest itself. Give it half a minute.</p>
       <div class="actions">
@@ -354,6 +368,29 @@ footer a:hover{color:var(--ink)}
           <label for="to">To<input id="to" name="to" maxlength="40" placeholder="Their name" spellcheck="false"></label>
           <label for="from">From<input id="from" name="from" maxlength="40" placeholder="Your name" spellcheck="false"></label>
         </div>
+        <div class="wording">
+          <div class="wording-field">
+            <label for="hi">Greeting</label>
+            <input id="hi" name="hi" maxlength="60" value="Dear {name}," spellcheck="false">
+            <div class="presets" aria-label="Greeting presets">
+              <button type="button" data-target="hi" data-value="Dear {name},">Dear</button>
+              <button type="button" data-target="hi" data-value="Hey {name},">Hey</button>
+              <button type="button" data-target="hi" data-value="{name},">Just the name</button>
+              <button type="button" data-target="hi" data-value="">None</button>
+            </div>
+          </div>
+          <div class="wording-field">
+            <label for="bye">Sign-off</label>
+            <input id="bye" name="bye" maxlength="60" value="— {from}" spellcheck="false">
+            <div class="presets" aria-label="Sign-off presets">
+              <button type="button" data-target="bye" data-value="— {from}">—</button>
+              <button type="button" data-target="bye" data-value="With love, {from}">With love</button>
+              <button type="button" data-target="bye" data-value="From {from}">From</button>
+              <button type="button" data-target="bye" data-value="">None</button>
+            </div>
+          </div>
+        </div>
+        <p class="field-hint">Use <code>{name}</code> in the greeting and <code>{from}</code> in the sign-off. Clear a field to leave that line out.</p>
         <label for="msg">Your wish<textarea id="msg" name="msg" maxlength="240" rows="4" placeholder="Wishing you a Christmas full of warm light, good food, and the people you love…"></textarea></label>
         <div class="chips" aria-label="Wish ideas">
           <button type="button" class="chip" data-wish="Wishing you a warm, quiet Christmas and a year that treats you kindly.">warm &amp; quiet</button>
@@ -650,11 +687,27 @@ build();requestAnimationFrame(frame);
       .trim()
       .slice(0,max);
   }
-  var LIMITS={to:80,from:80,msg:600};
+  var DEFAULT_HI='Dear {name},';
+  var DEFAULT_BYE='— {from}';
+  var LIMITS={to:80,from:80,msg:600,hi:60,bye:60};
   function getParam(name){
     var v;
     try{v=new URLSearchParams(location.search).get(name)}catch(e){v=null}
     return tidy(v,LIMITS[name]||100);
+  }
+  function hasParam(name){
+    try{return new URLSearchParams(location.search).has(name)}catch(e){return false}
+  }
+  function greetingText(to,hi){
+    hi=hi==null?DEFAULT_HI:hi;
+    if(!String(hi).trim())return '';
+    return String(hi).replace(/\{name\}/g,to||'you');
+  }
+  function signText(from,bye){
+    bye=bye==null?DEFAULT_BYE:bye;
+    if(!String(bye).trim())return '';
+    if(!from&&String(bye).indexOf('{from}')>=0)return '';
+    return String(bye).replace(/\{from\}/g,from||'').replace(/[ \t]{2,}/g,' ').trim();
   }
   function setMeta(name,content){
     var m=document.querySelector('meta[name="'+name+'"]');
@@ -668,14 +721,33 @@ build();requestAnimationFrame(frame);
   var el={
     eyebrow:$('eyebrow'),lede:$('lede'),wish:$('wish'),wishTo:$('wishTo'),
     wishMsg:$('wishMsg'),wishFromLine:$('wishFromLine'),wishFrom:$('wishFrom'),
-    helloName:$('helloName'),hint:$('hint'),barName:$('barName'),makeOwn:$('makeOwn'),
-    share:$('share'),replay:$('replay'),footNote:$('footNote')
+    h1:$('pageTitle'),cardHello:$('cardHello'),hint:$('hint'),barName:$('barName'),
+    makeOwn:$('makeOwn'),share:$('share'),replay:$('replay'),footNote:$('footNote')
   };
 
-  function applyCard(to,from,msg){
+  function renderGreeting(template,name){
+    var wrap=el.cardHello;
+    wrap.textContent='';
+    template=template==null?DEFAULT_HI:template;
+    if(!String(template).trim()){el.h1.hidden=true;return}
+    el.h1.hidden=false;
+    var parts=String(template).split('{name}');
+    for(var i=0;i<parts.length;i++){
+      if(i>0){
+        var em=document.createElement('em');
+        em.textContent=name;
+        if(i===1)em.id='helloName';
+        wrap.appendChild(em);
+      }
+      if(parts[i])wrap.appendChild(document.createTextNode(parts[i]));
+    }
+  }
+
+  function applyCard(to,from,msg,hi,bye){
     var has=!!(to||msg);
     document.body.classList.toggle('is-card',has);
     if(!has){
+      el.h1.hidden=false;
       el.wish.hidden=true;
       el.lede.hidden=false;
       el.eyebrow.textContent='A little holiday card · 2026';
@@ -691,11 +763,12 @@ build();requestAnimationFrame(frame);
     var text=msg||'Merry Christmas — may your day be warm, bright, and full of the people you love.';
     el.wish.hidden=false;
     el.lede.hidden=true;
-    el.helloName.textContent=to||'you';
+    renderGreeting(hi,to||'you');
     el.wishTo.textContent=to||'you';
     el.wishMsg.textContent=text;
-    el.wishFromLine.hidden=!from;
-    el.wishFrom.textContent=from||'';
+    var sign=signText(from,bye);
+    el.wishFromLine.hidden=!sign;
+    el.wishFrom.textContent=sign;
     el.eyebrow.textContent='A Christmas card · 2026';
     el.hint.textContent='Tap the tree any time to watch it again.';
     el.barName.textContent='for-'+(slug(to||'you')||'you')+'.ascii';
@@ -716,34 +789,59 @@ build();requestAnimationFrame(frame);
     var tag=document.getElementById('cardData'),data=null;
     if(tag){try{data=JSON.parse(tag.textContent||tag.innerHTML)}catch(e){data=null}}
     if(data&&(data.to||data.msg)){
-      return {to:tidy(data.to,LIMITS.to),from:tidy(data.from,LIMITS.from),msg:tidy(data.msg,LIMITS.msg)};
+      return {
+        to:tidy(data.to,LIMITS.to),
+        from:tidy(data.from,LIMITS.from),
+        msg:tidy(data.msg,LIMITS.msg),
+        hi:typeof data.hi==='string'?tidy(data.hi,LIMITS.hi):DEFAULT_HI,
+        bye:typeof data.bye==='string'?tidy(data.bye,LIMITS.bye):DEFAULT_BYE
+      };
     }
-    return {to:getParam('to'),from:getParam('from'),msg:getParam('msg')};
+    return {
+      to:getParam('to'),
+      from:getParam('from'),
+      msg:getParam('msg'),
+      hi:hasParam('hi')?getParam('hi'):DEFAULT_HI,
+      bye:hasParam('bye')?getParam('bye'):DEFAULT_BYE
+    };
   }
 
   var card=readCard();
-  applyCard(card.to,card.from,card.msg);
+  applyCard(card.to,card.from,card.msg,card.hi,card.bye);
 
   var form=$('cardForm'),toI=$('to'),fromI=$('from'),msgI=$('msg'),count=$('count');
+  var hiI=$('hi'),byeI=$('bye');
   var pvTo=$('pvTo'),pvMsg=$('pvMsg'),pvFrom=$('pvFrom');
   var result=$('result'),cardUrl=$('cardUrl'),copyBtn=$('copyCard'),shareBtn=$('shareCard'),openCard=$('openCard');
   var submitBtn=$('submitBtn'),creating=false;
 
   function syncPreview(){
     var to=toI.value.trim(),from=fromI.value.trim(),msg=msgI.value.trim();
-    pvTo.textContent='Dear '+(to||'you')+',';
+    var hi=greetingText(to,hiI.value),sign=signText(from,byeI.value);
+    pvTo.textContent=hi;
+    pvTo.hidden=!hi;
     pvMsg.textContent=msg||'Your wish shows up here…';
-    pvFrom.textContent=from?'— '+from:'— someone';
-    pvFrom.style.opacity=from?'1':'.55';
+    pvFrom.textContent=sign;
+    pvFrom.hidden=!sign;
     count.textContent=msg.length+' / 240';
   }
-  [toI,fromI,msgI].forEach(function(i){i.addEventListener('input',syncPreview)});
+  [toI,fromI,msgI,hiI,byeI].forEach(function(i){i.addEventListener('input',syncPreview)});
   syncPreview();
 
   Array.prototype.forEach.call(document.querySelectorAll('.chip'),function(chip){
     chip.addEventListener('click',function(){
       msgI.value=chip.getAttribute('data-wish')||chip.textContent.trim();
       msgI.focus();
+      syncPreview();
+    });
+  });
+
+  Array.prototype.forEach.call(document.querySelectorAll('.presets button'),function(btn){
+    btn.addEventListener('click',function(){
+      var target=btn.getAttribute('data-target');
+      var input=target==='bye'?byeI:hiI;
+      input.value=btn.getAttribute('data-value')||'';
+      input.focus();
       syncPreview();
     });
   });
@@ -760,11 +858,13 @@ build();requestAnimationFrame(frame);
     u.search='';u.hash='';
     return u.toString();
   }
-  function buildUrl(to,from,msg){
+  function buildUrl(to,from,msg,hi,bye){
     var u=new URL(homeUrl());
     if(to)u.searchParams.set('to',to);
     if(from)u.searchParams.set('from',from);
     if(msg)u.searchParams.set('msg',msg);
+    if(typeof hi==='string'&&hi!==DEFAULT_HI)u.searchParams.set('hi',hi);
+    if(typeof bye==='string'&&bye!==DEFAULT_BYE)u.searchParams.set('bye',bye);
     return u.toString();
   }
   function apiUrl(){
@@ -772,11 +872,11 @@ build();requestAnimationFrame(frame);
     if(/^\/c\//.test(location.pathname))return WORKER_BASE+'api/cards';
     return new URL('/api/cards',location.href).toString();
   }
-  function postCard(base,to,from,msg){
+  function postCard(base,to,from,msg,hi,bye){
     return fetch(base,{
       method:'POST',
       headers:{'content-type':'application/json'},
-      body:JSON.stringify({to:to,from:from,msg:msg})
+      body:JSON.stringify({to:to,from:from,msg:msg,hi:hi,bye:bye})
     }).then(function(r){
       if(!r.ok)throw new Error('HTTP '+r.status);
       return r.json();
@@ -785,11 +885,11 @@ build();requestAnimationFrame(frame);
       return d.url;
     });
   }
-  function createShortLink(to,from,msg){
+  function createShortLink(to,from,msg,hi,bye){
     var local=apiUrl(),hosted=WORKER_BASE+'api/cards';
-    return postCard(local,to,from,msg).catch(function(err){
+    return postCard(local,to,from,msg,hi,bye).catch(function(err){
       if(local===hosted)throw err;
-      return postCard(hosted,to,from,msg);
+      return postCard(hosted,to,from,msg,hi,bye);
     });
   }
   function currentShareUrl(){
@@ -835,6 +935,7 @@ build();requestAnimationFrame(frame);
     e.preventDefault();
     if(creating)return;
     var to=toI.value.trim().slice(0,40),from=fromI.value.trim().slice(0,40),msg=msgI.value.trim();
+    var hi=hiI.value.trim().slice(0,60),bye=byeI.value.trim().slice(0,60);
     if(!msg){msgI.focus();toast('Write a wish first 🎄');return}
     creating=true;
     var label=submitBtn.textContent;
@@ -851,10 +952,10 @@ build();requestAnimationFrame(frame);
         toast(ok?'Card created & link copied 🎄':'Card created — copy the link below');
       });
     }
-    createShortLink(to,from,msg).then(function(url){
+    createShortLink(to,from,msg,hi,bye).then(function(url){
       done(url);
     }).catch(function(){
-      done(buildUrl(to,from,msg));
+      done(buildUrl(to,from,msg,hi,bye));
     }).then(function(){
       creating=false;
       submitBtn.disabled=false;
