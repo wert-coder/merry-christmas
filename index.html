@@ -4,28 +4,247 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>ASCII Christmas Tree 🎄</title>
-<meta name="description" content="An animated 3D ASCII-art Christmas tree that grows, lights up and slowly turns in a snowy night sky — drawn entirely in text characters.">
+<meta name="description" content="A little Christmas card made of text characters — watch a 3D ASCII tree grow, light up and spin in the snow. No images, no video, just one HTML file.">
 <meta property="og:title" content="ASCII Christmas Tree 🎄">
-<meta property="og:description" content="Watch a Christmas tree grow, light up and spin — entirely in ASCII characters. Tap to replay.">
+<meta property="og:description" content="A little Christmas card made of text characters. Watch it grow, light up and spin — then it says the rest. Tap to replay.">
 <meta property="og:type" content="website">
+<meta property="og:url" content="https://wert-coder.github.io/merry-christmas/">
+<link rel="canonical" href="https://wert-coder.github.io/merry-christmas/">
 <meta name="twitter:card" content="summary">
 <meta name="theme-color" content="#05090d">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎄</text></svg>">
 <style>
-:root{--bg:#05090d;--text:#dfe9f3}
-:root[data-theme="dark"]{color-scheme:dark}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){color-scheme:dark}}
+:root{
+  --bg:#05090d;--ink:#eef4f7;--muted:#91a7b1;--dim:#5e7681;
+  --gold:#ffd27d;--line:rgba(223,233,243,.10);--card:#070d12;
+  --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;
+  --maxw:1160px;
+}
 *{box-sizing:border-box}
-:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-html{scroll-padding-top:env(safe-area-inset-top,0px)}
-html,body{margin:0;height:100%}
-body{background:var(--bg);color:var(--text);display:flex;justify-content:center;overflow:hidden}
-canvas{width:100%;max-width:600px;height:100%;display:block;cursor:pointer}
+html{scroll-behavior:smooth}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{
+  font-family:var(--mono);-webkit-font-smoothing:antialiased;
+  min-height:100vh;position:relative;overflow-x:hidden;
+}
+.bg{
+  position:fixed;inset:0;z-index:-2;pointer-events:none;
+  background:
+    radial-gradient(900px 620px at 78% 10%,rgba(30,70,86,.42),transparent 65%),
+    radial-gradient(1000px 720px at 10% 88%,rgba(18,50,62,.38),transparent 70%),
+    radial-gradient(620px 460px at 70% 60%,rgba(255,172,84,.09),transparent 72%),
+    linear-gradient(180deg,#04080c 0%,#071219 55%,#050b10 100%);
+}
+.bg::after{
+  content:"";position:absolute;inset:0;opacity:.55;
+  background-image:
+    radial-gradient(1.2px 1.2px at 8% 16%,#d7e7f2 50%,transparent 52%),
+    radial-gradient(1px 1px at 21% 42%,#bcd4e2 50%,transparent 52%),
+    radial-gradient(1.4px 1.4px at 33% 9%,#e4f1fa 50%,transparent 52%),
+    radial-gradient(1px 1px at 47% 27%,#b9d0de 50%,transparent 52%),
+    radial-gradient(1.2px 1.2px at 58% 7%,#dceaf4 50%,transparent 52%),
+    radial-gradient(1px 1px at 69% 34%,#bcd4e2 50%,transparent 52%),
+    radial-gradient(1.5px 1.5px at 83% 19%,#eaf4fb 50%,transparent 52%),
+    radial-gradient(1px 1px at 92% 46%,#b9d0de 50%,transparent 52%),
+    radial-gradient(1px 1px at 14% 72%,#b9d0de 50%,transparent 52%),
+    radial-gradient(1.3px 1.3px at 38% 63%,#dceaf4 50%,transparent 52%),
+    radial-gradient(1px 1px at 61% 79%,#bcd4e2 50%,transparent 52%),
+    radial-gradient(1.2px 1.2px at 88% 68%,#d7e7f2 50%,transparent 52%);
+}
+.top{max-width:var(--maxw);margin:0 auto;padding:22px clamp(20px,4vw,48px);display:flex;align-items:center;justify-content:space-between;gap:16px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);font-size:11.5px;letter-spacing:.18em;text-transform:uppercase}
+.brand b{font-weight:600}
+.brand span{color:var(--gold);font-size:13px}
+.top nav{display:flex;align-items:center;gap:20px}
+.top nav a{color:var(--muted);text-decoration:none;font-size:11.5px;letter-spacing:.08em;transition:color .15s}
+.top nav a:hover{color:var(--ink)}
+.hero{
+  max-width:var(--maxw);margin:0 auto;
+  padding:clamp(10px,2.5vw,36px) clamp(20px,4vw,48px) clamp(44px,6vw,76px);
+  display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);
+  gap:clamp(28px,5vw,64px);align-items:center;
+  min-height:calc(100vh - 76px);
+}
+.eyebrow{margin:0 0 26px;display:flex;align-items:center;gap:12px;font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:var(--gold)}
+.eyebrow::before{content:"";width:28px;height:1px;background:var(--gold);opacity:.75}
+h1{
+  font-family:var(--serif);font-weight:400;margin:0 0 26px;
+  font-size:clamp(3.1rem,6.6vw,5.6rem);line-height:.93;letter-spacing:-.02em;
+}
+h1 em{display:block;font-style:italic;color:var(--gold);padding-right:.06em}
+.lede{font-family:var(--serif);font-size:clamp(1.06rem,1.45vw,1.22rem);line-height:1.66;color:#c5d4db;max-width:35em;margin:0 0 32px}
+.lede code{font-family:var(--mono);font-size:.78em;color:var(--gold);background:rgba(255,210,125,.08);border:1px solid rgba(255,210,125,.14);padding:2px 7px;border-radius:6px;letter-spacing:.02em}
+.actions{display:flex;flex-wrap:wrap;gap:12px;margin:0 0 20px}
+.btn{
+  font-family:var(--mono);font-size:12.5px;letter-spacing:.03em;
+  display:inline-flex;align-items:center;gap:9px;padding:13px 21px;border-radius:999px;
+  border:1px solid rgba(223,233,243,.17);background:rgba(255,255,255,.03);color:var(--ink);
+  cursor:pointer;text-decoration:none;transition:transform .16s ease,background .16s ease,border-color .16s ease,filter .16s ease;
+}
+.btn:hover{background:rgba(255,255,255,.07);border-color:rgba(223,233,243,.32);transform:translateY(-1px)}
+.btn:active{transform:translateY(0)}
+.btn:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.btn.primary{
+  background:linear-gradient(180deg,#ffe3aa,#f2be6c);color:#1b1204;border-color:transparent;font-weight:600;
+  box-shadow:0 14px 34px -12px rgba(255,186,86,.55);
+}
+.btn.primary:hover{filter:brightness(1.05);background:linear-gradient(180deg,#ffe9b9,#f5c678)}
+.btn svg{width:14px;height:14px;flex:none}
+.hint{margin:0;font-size:11.5px;letter-spacing:.02em;color:var(--dim);line-height:1.6}
+.stage{
+  justify-self:end;width:100%;max-width:442px;position:relative;
+  border-radius:22px;overflow:hidden;background:var(--card);border:1px solid var(--line);
+  box-shadow:0 46px 100px -32px rgba(0,0,0,.92),0 0 0 1px rgba(255,255,255,.02) inset,0 0 110px -34px rgba(255,178,88,.28);
+}
+.bar{display:flex;align-items:center;gap:9px;padding:12px 15px;border-bottom:1px solid rgba(255,255,255,.06);background:rgba(255,255,255,.018);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim)}
+.dots{display:flex;gap:6px;margin-right:4px}
+.dots i{width:9px;height:9px;border-radius:50%;display:block;background:#22323c}
+.dots i:nth-child(1){background:#5b3434}
+.dots i:nth-child(2){background:#5a4a2c}
+.dots i:nth-child(3){background:#2f4d3d}
+.bar .live{margin-left:auto;display:flex;align-items:center;gap:7px;color:var(--muted)}
+.bar .live i{width:6px;height:6px;border-radius:50%;background:#7fe3aa;box-shadow:0 0 9px #7fe3aa;animation:pulse 2.2s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.3}}
+.screen{position:relative;aspect-ratio:2/3;background:#050b16}
+#cv{width:100%;height:100%;display:block;cursor:pointer;touch-action:manipulation}
+.behind{max-width:var(--maxw);margin:0 auto;padding:0 clamp(20px,4vw,48px) clamp(56px,7vw,84px)}
+.behind-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px;border-top:1px solid var(--line);padding-top:38px;margin-bottom:28px}
+.behind h2{font-family:var(--serif);font-weight:400;font-size:clamp(1.75rem,3vw,2.35rem);letter-spacing:-.01em;margin:0}
+.behind .sub{margin:8px 0 0;color:var(--muted);font-size:12px;letter-spacing:.04em;line-height:1.6}
+.stats{display:flex;flex-wrap:wrap;gap:8px}
+.stats span{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:7px 12px;background:rgba(255,255,255,.02)}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.step{padding:20px 19px 22px;border:1px solid var(--line);border-radius:16px;background:linear-gradient(180deg,rgba(255,255,255,.028),rgba(255,255,255,0))}
+.step .t{display:flex;justify-content:space-between;align-items:center;font-size:10.5px;letter-spacing:.12em;color:var(--gold);margin-bottom:22px;text-transform:uppercase}
+.step .t b{font-weight:400;color:var(--dim);letter-spacing:.06em}
+.step h3{font-family:var(--serif);font-weight:400;font-size:1.34rem;margin:0 0 8px;letter-spacing:-.01em}
+.step p{margin:0;font-size:11.8px;line-height:1.7;color:var(--muted)}
+footer{max-width:var(--maxw);margin:0 auto;padding:26px clamp(20px,4vw,48px) 36px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:10px 24px;justify-content:space-between;color:var(--dim);font-size:11px;letter-spacing:.04em;line-height:1.6}
+footer a{color:var(--muted);text-decoration:none;border-bottom:1px solid rgba(143,166,176,.3)}
+footer a:hover{color:var(--ink)}
+#toast{
+  position:fixed;left:50%;bottom:26px;transform:translate(-50%,14px);z-index:10;
+  background:#0d1a22;border:1px solid rgba(255,210,125,.3);color:var(--gold);
+  font-size:12px;letter-spacing:.03em;padding:12px 18px;border-radius:999px;
+  box-shadow:0 18px 40px -12px rgba(0,0,0,.8);opacity:0;pointer-events:none;
+  transition:opacity .22s ease,transform .22s ease;white-space:nowrap;
+}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+@media (max-width:920px){
+  .hero{grid-template-columns:1fr;gap:36px;min-height:0;padding-top:8px}
+  .stage{justify-self:center;max-width:442px}
+  .copy{max-width:560px}
+  .steps{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .top nav a.hide-sm{display:none}
+}
+@media (max-width:560px){
+  .hero{padding-left:18px;padding-right:18px;gap:28px}
+  .top{padding:18px}
+  .eyebrow{margin-bottom:20px}
+  h1{margin-bottom:20px}
+  .lede{margin-bottom:26px}
+  .steps{grid-template-columns:1fr}
+  .step .t{margin-bottom:14px}
+  .behind-head{padding-top:30px}
+  .bar{font-size:10px}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .btn,.btn:hover{transform:none}
+  .bar .live i{animation:none}
+}
 </style>
 </head>
 <body>
-<canvas id="cv" aria-label="Animated 3D ASCII Christmas tree that grows and rotates, drawn entirely in text characters"></canvas>
+<div class="bg" aria-hidden="true"></div>
+
+<header class="top">
+  <a class="brand" href="#"><span>✦</span><b>ASCII Christmas</b></a>
+  <nav>
+    <a class="hide-sm" href="#how">How it works</a>
+    <a href="https://github.com/wert-coder/merry-christmas" target="_blank" rel="noopener">Source ↗</a>
+  </nav>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="copy">
+      <p class="eyebrow">A little holiday card · 2026</p>
+      <h1>Merry <em>Christmas</em></h1>
+      <p class="lede">I made you a tree out of text characters. No photos, no video, no images — it grows from a snowcap, strings its own lights, spins in the falling snow, and says the rest itself. Give it half a minute.</p>
+      <div class="actions">
+        <button class="btn primary" id="replay" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>
+          Replay animation
+        </button>
+        <button class="btn" id="share" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>
+          Copy link
+        </button>
+      </div>
+      <p class="hint">27-second loop · tap the tree any time to restart it. Best with sound off and curiosity on.</p>
+    </div>
+
+    <div class="stage">
+      <div class="bar">
+        <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span>tree.ascii</span>
+        <span class="live"><i></i>live</span>
+      </div>
+      <div class="screen">
+        <canvas id="cv" aria-label="Animated 3D ASCII Christmas tree that grows, spins and lights up, drawn entirely in text characters. Tap to replay."></canvas>
+        <noscript><p style="padding:24px;color:#91a7b1;font-size:12px;line-height:1.7">This card is drawn live with JavaScript — enable it to watch the tree grow.</p></noscript>
+      </div>
+    </div>
+  </section>
+
+  <section class="behind" id="how">
+    <div class="behind-head">
+      <div>
+        <h2>What you're watching</h2>
+        <p class="sub">One loop, four little acts. Every point, light, bauble and letter is drawn live in your browser — one character at a time.</p>
+      </div>
+      <div class="stats" aria-label="Facts about the animation">
+        <span>0 images</span>
+        <span>1 HTML file</span>
+        <span>27 s loop</span>
+      </div>
+    </div>
+    <div class="steps">
+      <article class="step">
+        <div class="t"><span>00 — 06 s</span><b>act i</b></div>
+        <h3>It grows</h3>
+        <p>A tiny trunk starts in the snow. A snow-capped mound swells, rises and stretches into five tiers of foliage — every needle a character, sitting on a slowly turning 3D cone.</p>
+      </article>
+      <article class="step">
+        <div class="t"><span>05 — 14 s</span><b>act ii</b></div>
+        <h3>It dresses up</h3>
+        <p>Five strings of lights spiral around the tiers and start to twinkle. Warm bulbs pop in across the branches, then glossy red, gold and blue baubles settle in one glyph at a time.</p>
+      </article>
+      <article class="step">
+        <div class="t"><span>14 — 19 s</span><b>act iii</b></div>
+        <h3>It shines</h3>
+        <p>A faceted gold star snaps on at the top and throws light out of its points, snow clings to the outer branches, and the whole tree warms up as the night deepens around it.</p>
+      </article>
+      <article class="step">
+        <div class="t"><span>19 — 27 s</span><b>act iv</b></div>
+        <h3>It says it</h3>
+        <p>A block-lettered <em>MERRY CHRISTMAS</em> wipes in across the snow beneath the tree. Then everything fades back to a single speck of trunk, and the loop begins again.</p>
+      </article>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <span>An ASCII Christmas tree · drawn with text characters &amp; canvas.</span>
+  <span>December 2026 · <a href="https://github.com/wert-coder/merry-christmas" target="_blank" rel="noopener">source</a></span>
+</footer>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
 <script>
+/* ===== your animation (unchanged) ===== */
 const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
 const T_LOOP=27,N=5,PI=Math.PI,TAU=PI*2,TILT=.05,OM=.5,CAPR=11,FONT='ui-monospace,SFMono-Regular,Menlo,Consolas,monospace';
 let seed=11;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
@@ -217,6 +436,45 @@ function frame(now){
 }
 addEventListener('resize',build);cv.addEventListener('click',()=>{t0=performance.now()});
 build();requestAnimationFrame(frame);
+</script>
+<script>
+(function(){
+  var cv=document.getElementById('cv');
+  var toastEl=document.getElementById('toast');
+  var toastTimer=0;
+  function toast(msg){
+    toastEl.textContent=msg;
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer=setTimeout(function(){toastEl.classList.remove('show')},2600);
+  }
+  document.getElementById('replay').addEventListener('click',function(){
+    var r=cv.getBoundingClientRect();
+    if(r.top<0||r.bottom>innerHeight){cv.scrollIntoView({behavior:'smooth',block:'center'})}
+    cv.click();
+  });
+  var shareBtn=document.getElementById('share');
+  function fallbackCopy(url){
+    try{
+      navigator.clipboard.writeText(url).then(function(){toast('Link copied — send it to someone 🎄')},promptCopy);
+    }catch(e){promptCopy()}
+  }
+  function promptCopy(){
+    window.prompt('Copy this link:',url);
+  }
+  var url=location.href.split('#')[0];
+  shareBtn.addEventListener('click',function(){
+    var data={title:'ASCII Christmas Tree 🎄',text:'A little Christmas card made of text characters 🎄',url:url};
+    if(navigator.share){
+      navigator.share(data).catch(function(e){
+        if(e&&e.name==='AbortError')return;
+        fallbackCopy(url);
+      });
+    }else{
+      fallbackCopy(url);
+    }
+  });
+})();
 </script>
 </body>
 </html>
