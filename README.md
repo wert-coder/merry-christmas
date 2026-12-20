@@ -12,9 +12,10 @@ opens it gets a clean little greeting card with your note beside the tree.
 
 - **The card** — a warm, paper-toned page with the tree framed like a print.
   The animation is a 27-second loop drawn entirely with canvas text: the tree
-  grows tier by tier, strings its lights, hangs baubles, snaps on a gold star,
-  then wipes in `MERRY CHRISTMAS` and starts again. The full scene-by-scene
-  explanation lives on the [About page](about.html), not on every card.
+  grows tier by tier, strings its lights, hangs baubles and snaps on a gold
+  star, then turns in the snow before fading back to a speck of trunk. There
+  is no caption — just the tree. The full scene-by-scene explanation lives on
+  the [About page](about.html), not on every card.
 - **The card maker** — fill in *To*, *From* and a wish (or pick one of the
   preset wishes) and create a share link. A live greeting preview sits above
   the form, and one tap copies or shares the link.
@@ -98,9 +99,9 @@ Routes handled by `worker.js`:
 
 ## Notes
 
-- The animation JavaScript is unchanged from the original single-file piece;
-  the landing page, composer, recipient card view and personalization were
-  added around it.
+- The animation JavaScript is unchanged from the newer no-caption single-file
+  piece; the landing page, composer, recipient card view and personalization
+  were added around it.
 - The Worker is the canonical share target. Links generated from the GitHub
   Pages mirror are created through the Worker API too, so they're short and
   carry proper previews.

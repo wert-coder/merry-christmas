@@ -516,15 +516,6 @@ let NP,PT,PY,PR,PL,PU,PS,sh,zb,win,ov,lights,baubs,rings,cap;
 function glow(c){const k=c.join();if(gl[k])return gl[k];const s=document.createElement('canvas');s.width=s.height=64;const g=s.getContext('2d'),r=g.createRadialGradient(32,32,0,32,32,32);r.addColorStop(0,css(c,1));r.addColorStop(.3,css(c,.3));r.addColorStop(1,css(c,0));g.fillStyle=r;g.fillRect(0,0,64,64);return gl[k]=s}
 const hwAt=y=>{const f=(y-TT)/TH,g=f*N-Math.floor(f*N);return HW*(0.07+0.93*f)*(0.6+0.4*Math.pow(g,0.8))};
 const surfR=(th,y)=>hwAt(y)*(1+.045*Math.sin(5*th+y*.3)+.03*Math.sin(9*th-y*.5));
-// built-in 5x5 block lettering (no web font needed), turned into a coverage grid
-const FNT={M:['#...#','##.##','#.#.#','#...#','#...#'],E:['#####','#....','####.','#....','#####'],R:['####.','#...#','####.','#..#.','#...#'],Y:['#...#','.#.#.','..#..','..#..','..#..'],C:['.####','#....','#....','#....','.####'],H:['#...#','#...#','#####','#...#','#...#'],I:['#####','..#..','..#..','..#..','#####'],S:['.####','#....','.###.','....#','####.'],T:['#####','..#..','..#..','..#..','..#..'],A:['.###.','#...#','#####','#...#','#...#']};
-function makeCaption(){
-  cap=new Float32Array(C*CAPR);
-  [['MERRY',0],['CHRISTMAS',6]].forEach(([w,y0])=>{
-    const kx=clamp(Math.floor((C-4)/54),1,3),x0=Math.round((C-(w.length*6-1)*kx)/2);
-    [...w].forEach((ch,i)=>FNT[ch].forEach((row,j)=>[...row].forEach((p,k)=>{if(p==='#')for(let d=0;d<kx;d++){const x=x0+(i*6+k)*kx+d,y=y0+j;if(x>=0&&x<C)cap[y*C+x]=1}})));
-  });
-}
 function build(){
   const r=cv.getBoundingClientRect();dpr=Math.min(2,devicePixelRatio||1);
   W=r.width;H=r.height;cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);
@@ -542,7 +533,17 @@ function build(){
   zb=new Float32Array(C*R);win=new Int32Array(C*R);ov=new Array(C*R).fill(null);sh=new Float32Array(C*R);
   rings=[];for(let k=0;k<N;k++){const y0=TT+(k+.62)*TH/N,r0=hwAt(y0)+.3;rings.push({k,y0,r0,ts:5.6+k*1.15,nb:Math.round(TAU*r0/2.3)})}
   lights=[];for(let i=0;i<420;i++){const y=TT+2+rnd()*(TH-3),th=rnd()*TAU;lights.push({th,y,r:surfR(th,y)+.3,b:8+(TB-y)/TH*5+rnd()*.4,c:WARM[Math.floor(rnd()*rnd()*5)],ph:rnd()*6.28})}
-  baubs=[];for(let i=0;i<70;i++){const y=TT+4+rnd()*(TH-6),th=rnd()*TAU;baubs.push({th,y,r:surfR(th,y)+.2,b:10+(TB-y)/TH*3.5+rnd()*.5,c:BAUB[Math.floor(rnd()*BAUB.length)],s:.8+rnd()*.7})}
+  baubs=[];
+  // even, non-overlapping placement: best of 40 candidates, spaced by combined bauble radii; skip when there's no room
+  for(let i=0;i<100&&baubs.length<46;i++){let best=null,bd=-1;
+    for(let k=0;k<40;k++){
+      const y=TT+TH*.1+rnd()*TH*.84,th=rnd()*TAU,s=.8+rnd()*.5,rn=3.2*S*s*(.4+.6*clamp((y-TT)/TH,0,1)),r=surfR(th,y)+.2,px=r*Math.cos(th),pz=r*Math.sin(th);
+      let md=9;for(const o of baubs){const d=Math.hypot(px-o.px,pz-o.pz,(y-o.y)*1.9)/(rn+o.rn);if(d<md)md=d}
+      if(md>bd){bd=md;best={th,y,r,s,rn,px,pz}}
+    }
+    if(bd<1.35)continue;
+    baubs.push({...best,b:10+(TB-best.y)/TH*3.5+rnd()*.5,c:BAUB[Math.floor(rnd()*BAUB.length)]});
+  }
   const tw=Math.max(2,Math.round(HW*.06));cells=[];for(let y=TB;y<=GY;y++)for(let x=Math.round(cx)-tw;x<=Math.round(cx)+tw-1;x++)cells.push({x,y,b:.2+(GY-y)/(GY-TB+1),sd:(x-Math.round(cx)+tw)/(2*tw)});
   flk=[[],[],[]];for(let i=0;i<300;i++)flk[i%3].push({x:rnd(),y:rnd(),d:rnd()*6.28});
   twk=Array.from({length:160},()=>({x:rnd()*C,y:rnd()*GY*.75,ph:rnd()*6.28,ch:'.+*.'[Math.floor(rnd()*4)]}));
@@ -559,7 +560,6 @@ function build(){
     for(let y=s;y<R;y++){const d=(y-s)/Math.max(1,R-s);b.fillStyle=css([185,215,240],.34-.2*d);put(':.-'[(x*3+y)%3],x,y)}}
   const vg=b.createRadialGradient(W/2,H*.5,H*.2,W/2,H*.5,H*.75);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,0,0,.6)');b.fillStyle=vg;b.fillRect(0,0,W,H);
   ctx.textAlign='center';ctx.textBaseline='middle';
-  makeCaption();
 }
 function frame(now){
   const t=((now-t0)/1000)%T_LOOP,lit=sm(9,14,t),put=(ch,x,y)=>ctx.fillText(ch,(x+.5)*cw,(y+.5)*chh);
@@ -623,7 +623,7 @@ function frame(now){
   }
   for(const B of baubs){
     const kk=sm(0,.6,t-B.b);if(kk<=0)continue;const q=proj(B.th,B.y,B.r);if(q[2]<.12)continue;
-    const k=kk*(1+.2*Math.sin(kk*PI)),rx=Math.max(1.5,2.5*S*B.s*(.4+.6*clamp((B.y-TT)/TH,0,1))*(.55+.45*q[2])*k),ry=rx*.55,dm=sm(.12,.4,q[2]);
+    const k=kk*(1+.2*Math.sin(kk*PI)),rx=Math.max(1.5,3.2*S*B.s*(.4+.6*clamp((B.y-TT)/TH,0,1))*(.55+.45*q[2])*k),ry=rx*.55,dm=sm(.12,.4,q[2]);
     for(let dy=-Math.ceil(ry);dy<=Math.ceil(ry);dy++)for(let dx=-Math.ceil(rx);dx<=Math.ceil(rx);dx++){
       const nx=dx/rx,ny=dy/ry,d=nx*nx+ny*ny;if(d>1)continue;
       const dot=-.45*nx-.55*ny+.7*Math.sqrt(1-d);let col=B.c.map(v=>v*(.28+.85*clamp(dot,0,1))*(.6+.4*dm));if(dot>.86)col=mix(col,[255,255,255],.7);
@@ -675,17 +675,6 @@ function frame(now){
   ctx.globalCompositeOperation='lighter';
   for(const [c,a,r,x,y] of glows){ctx.globalAlpha=Math.min(1,a);ctx.drawImage(glow(c),x-r,y-r,r*2,r*2)}
   ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';
-  // ---- ASCII caption, wiped in left to right
-  const pr=sm(19,21.6,t);
-  if(pr>0&&cap){
-    const row0=R-CAPR-1;
-    for(let y=0;y<CAPR;y++)for(let x=0;x<C;x++){if(cap[y*C+x]<.5)continue;const e=clamp((pr*(C+8)-x)/6,0,1);if(e>0&&x+2<C&&y+1<CAPR&&cap[(y+1)*C+x+2]<.5){ctx.fillStyle=`rgba(0,0,0,${.55*e})`;ctx.fillText('#',(x+2.5)*cw,(row0+y+1.5)*chh)}}
-    for(let y=0;y<CAPR;y++)for(let x=0;x<C;x++){
-      const v=cap[y*C+x];if(v<.06)continue;const e=clamp((pr*(C+8)-x)/6,0,1);if(e<=0)continue;
-      const ch=v>.55?'@':v>.38?'#':v>.24?'*':v>.14?'+':':',col=mix([255,244,216],[255,190,100],x/C);
-      ctx.fillStyle=css(col,e*(.85+.15*Math.sin(t*2+x*.3)));ctx.fillText(ch,(x+.5)*cw,(row0+y+.5)*chh);
-    }
-  }
   const fd=Math.min(1,(1-sm(0,.9,t))+sm(25.4,27,t));if(fd>0){ctx.fillStyle=`rgba(5,9,13,${fd})`;ctx.fillRect(0,0,W,H)}
   requestAnimationFrame(frame);
 }
