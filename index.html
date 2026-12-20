@@ -221,14 +221,17 @@ html:not(.js) #cv{display:none}
 .style-chip.is-on{background:var(--green);border-color:var(--green);color:#fffaf1;font-weight:600}
 .style-chip:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 .field-note{margin:9px 0 0;font-size:12.5px;line-height:1.55;color:var(--muted)}
-.ideas{margin:0 0 22px;font-size:13px;color:var(--muted);line-height:1.9}
-.ideas .chip{
-  font:inherit;color:var(--ink-soft);background:none;border:0;padding:6px 0;cursor:pointer;
-  min-height:44px;
-  text-decoration:underline;text-decoration-color:rgba(32,42,36,.35);text-underline-offset:3px;
+.ideas{margin:0 0 22px}
+.ideas-label{margin:0 0 8px;font-size:13px;color:var(--muted);line-height:1.6}
+.ideas-list{display:flex;flex-direction:column;gap:8px}
+.wish-idea{
+  display:block;width:100%;text-align:left;font-family:var(--sans);font-size:13px;line-height:1.55;
+  color:var(--ink-soft);background:#fffdf8;border:1px solid var(--line);border-radius:8px;
+  padding:10px 12px;min-height:44px;cursor:pointer;
+  transition:background .15s,border-color .15s,color .15s;
 }
-.ideas .chip:hover{color:var(--red);text-decoration-color:currentColor}
-.ideas .chip:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:2px}
+.wish-idea:hover{background:var(--paper-deep);border-color:var(--line-strong);color:var(--ink)}
+.wish-idea:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 .form-foot{
   display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;
   border-top:1px solid var(--line);padding-top:20px;
@@ -517,7 +520,16 @@ html:not(.js) .is-card .actions,html:not(.js) .is-card .hint{display:none}
           <label for="msg">Your wish</label>
           <textarea id="msg" name="msg" maxlength="240" rows="4" placeholder="Wishing you a Christmas full of warm light, good food, and the people you love…"></textarea>
         </div>
-        <p class="ideas">Need a start? <button type="button" class="chip" data-wish="Wishing you a warm, quiet Christmas and a year that treats you kindly.">warm &amp; quiet</button> · <button type="button" class="chip" data-wish="May your days be merry, your cocoa be hot, and your Wi-Fi be strong.">merry &amp; cosy</button> · <button type="button" class="chip" data-wish="Here's to twinkling lights, long naps, and people who feel like home.">lights &amp; naps</button> · <button type="button" class="chip" data-wish="Merry Christmas! Thanks for being one of my favourite humans.">favourite human</button></p>
+        <div class="ideas">
+          <p class="ideas-label" id="ideasLabel">Need a start? Try one, then make it yours.</p>
+          <div class="ideas-list" role="group" aria-labelledby="ideasLabel">
+            <button type="button" class="wish-idea" data-wish="Wishing you a warm, quiet Christmas and a year that treats you kindly.">Wishing you a warm, quiet Christmas and a year that treats you kindly.</button>
+            <button type="button" class="wish-idea" data-wish="May your days be merry, your cocoa be hot, and your Wi-Fi be strong.">May your days be merry, your cocoa be hot, and your Wi-Fi be strong.</button>
+            <button type="button" class="wish-idea" data-wish="Here's to twinkling lights, long naps, and people who feel like home.">Here's to twinkling lights, long naps, and people who feel like home.</button>
+            <button type="button" class="wish-idea" data-wish="Merry Christmas! Thanks for being one of my favourite humans.">Merry Christmas! Thanks for being one of my favourite humans.</button>
+            <button type="button" class="wish-idea" data-wish="May the new year bring you good health, good company, and good cake.">May the new year bring you good health, good company, and good cake.</button>
+          </div>
+        </div>
         <div class="form-foot">
           <span class="count" id="count" role="status" aria-live="polite" aria-atomic="true">0 / 240</span>
           <button class="btn primary" id="submitBtn" type="submit">Create the link</button>
@@ -980,7 +992,7 @@ if(reduced)drawStatic();else syncPlayback();
   [toI,fromI,msgI].forEach(function(i){i.addEventListener('input',syncPreview)});
   syncPreview();
 
-  Array.prototype.forEach.call(document.querySelectorAll('.chip'),function(chip){
+  Array.prototype.forEach.call(document.querySelectorAll('.wish-idea'),function(chip){
     chip.addEventListener('click',function(){
       msgI.value=chip.getAttribute('data-wish')||chip.textContent.trim();
       msgI.focus();
