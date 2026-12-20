@@ -32,16 +32,22 @@ opens it gets a clean little greeting card with your note beside the tree.
   your message, the sign-off, the tree, and a *Send one back* button. The
   nav, composer, explainer and footer links are hidden for recipients; the
   composer only appears if they choose to send one back.
-- **Custom link previews** — the Worker reads the saved card and injects the
-  recipient's name and wish into `<title>`, description and the Open Graph /
-  Twitter tags, so WhatsApp / iMessage / Discord previews say
-  *“A Christmas wish for Maya”* with the wish as the description.
+- **Custom link previews** — the Worker reads the saved card and sets the page
+  title to *“A Christmas card for Maya”*. Previews stay deliberately generic:
+  the wish and signature never appear in metadata, so a link unfurls without
+  giving the message away.
 - **A proper social image** — `og.jpg` (1200×630) matching the paper-and-ink
   design for large preview cards.
-- **Quiet by default** — no accounts, no analytics, no public listing.
-  Personalized pages are served with `noindex, nofollow` and
-  `Cache-Control: no-store`; messages sit in KV and are readable by anyone
-  who has the link.
+- **Quiet by default** — no accounts, no cookies, no public listing. Page views
+  are counted in aggregate (home, About or card) through Cloudflare's Analytics
+  Engine, with no identifiers. Personalized pages are served with
+  `noindex, nofollow` and `Cache-Control: no-store`; messages sit in KV and are
+  readable by anyone who has the link. Creating a card returns a one-time delete
+  link, and cards expire after a year.
+- **Works without the show** — reduced motion gets the finished tree as a still
+  frame; with JavaScript off the card still shows a static ASCII tree and the
+  server-rendered wish. Focus is visible, controls meet 44px touch targets, and
+  the character counter is announced politely.
 
 ### Legacy query links
 
@@ -81,10 +87,15 @@ Routes handled by `worker.js`:
 | --- | --- |
 | `GET /` | the landing page and card maker; injects meta from a legacy `?to`/`msg` link if present |
 | `GET /about` | the About page: the animation scene by scene, privacy, how it's made |
-| `POST /api/cards` | validates `{to, from, msg, hi, bye}`, stores the card in KV, returns `{id, url}` |
+| `GET /about.html`, `GET /about/` | 301 redirect to `/about` |
+| `POST /api/cards` | validates `{to, from, msg, hi, bye}`, stores the card in KV, returns `{id, url, deleteUrl}` |
+| `POST /api/cards/<id>/delete` | deletes a card when given the one-time token |
 | `GET /c/<id>` | renders the card with its saved wish and personalized meta |
+| `GET /c/<id>/delete` | confirmation page for the one-time delete link |
+| `POST /api/hit` | counts a page view in aggregate (`home`, `about` or `card`) |
+| `GET /sitemap.xml` | lists the home and About pages |
 | `GET /og.jpg` | 1200×630 social preview image |
-| `GET /robots.txt` | allows public pages, disallows `/c/` and `/api/` |
+| `GET /robots.txt` | allows public pages, disallows `/c/` and `/api/`, points at the sitemap |
 
 ## Files
 
@@ -92,8 +103,8 @@ Routes handled by `worker.js`:
 | --- | --- |
 | `index.html` | the card: animation, landing page, composer, recipient view |
 | `about.html` | About page: what the animation does, privacy, how it's made |
-| `worker.js` | Cloudflare Worker: cards API, short links, meta injection, KV reads |
-| `wrangler.jsonc` | Worker config, KV binding `CARDS`, text/data module rules |
+| `worker.js` | Cloudflare Worker: cards API, short links, meta injection, KV reads, rate limit, delete, page counts |
+| `wrangler.jsonc` | Worker config, KV binding `CARDS`, rate limit and Analytics Engine bindings, text/data module rules |
 | `og.jpg` | 1200×630 social preview image |
 | `README.md` | this file |
 
@@ -105,5 +116,9 @@ Routes handled by `worker.js`:
 - The Worker is the canonical share target. Links generated from the GitHub
   Pages mirror are created through the Worker API too, so they're short and
   carry proper previews.
-- The tree is drawn live at 60 fps in the browser — no video, no images, one
-  HTML file. The only image is the static social preview.
+- Card creation is limited to 12 per minute per client and wishes are capped at
+  240 characters. The one-time delete token stays in the URL fragment, so it is
+  never sent to the server until the confirmation page posts it.
+- The tree is drawn live in the browser — no video, no images, one HTML file.
+  It pauses when the tab is hidden or the tree is offscreen, and settles to
+  30 fps on slower devices. The only image is the static social preview.
