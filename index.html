@@ -280,6 +280,10 @@ html:not(.js) #cv{display:none}
   margin:0;font-family:var(--serif);font-style:italic;font-size:1.05rem;color:var(--muted);
 }
 .is-card .wish-from span{color:var(--ink)}
+.js .is-card:not(.is-revealed) .wish,
+.js .is-card:not(.is-revealed) .hint,
+.js .is-card:not(.is-typed) .actions,
+.js .is-card:not(.is-typed) .wish-from{display:none}
 .is-card .lede{display:none}
 .is-card .hint{color:var(--muted)}
 .is-card .bg{
@@ -557,7 +561,7 @@ const BAUB=[[235,55,65],[235,55,65],[235,55,65],[245,195,75],[235,55,65],[100,15
 const GOLD=[255,200,80],WIRE=[205,125,75];
 let S=1,W,H,cw,chh,C,R,cx,GY,TT,TB,TH,HW,cells,flk,twk,sparks,bgc,dpr,t0=performance.now(),gl={};
 let NP,PT,PY,PR,PL,PU,PS,sh,zb,win,ov,lights,baubs,rings,cap;
-let raf=0,playing=false,onScreen=true,lastDraw=0,slowFrames=0,lowPower=false,pausedAt=0,forceDraw=false;
+let raf=0,playing=false,onScreen=true,lastDraw=0,slowFrames=0,lowPower=false,pausedAt=0,forceDraw=false,starLit=false;
 const mq=matchMedia('(prefers-reduced-motion: reduce)');let reduced=mq.matches;
 function glow(c){const k=c.join();if(gl[k])return gl[k];const s=document.createElement('canvas');s.width=s.height=64;const g=s.getContext('2d'),r=g.createRadialGradient(32,32,0,32,32,32);r.addColorStop(0,css(c,1));r.addColorStop(.3,css(c,.3));r.addColorStop(1,css(c,0));g.fillStyle=r;g.fillRect(0,0,64,64);return gl[k]=s}
 const hwAt=y=>{const f=(y-TT)/TH,g=f*N-Math.floor(f*N);return HW*(0.07+0.93*f)*(0.6+0.4*Math.pow(g,0.8))};
@@ -723,6 +727,8 @@ function frame(now){
   }
   // ---- ASCII star: polygon coverage per cell -> glyph density, faceted shading, turning with the tree
   const sa=sm(14.2,15.6,t);
+  if(sa>0&&!starLit){starLit=true;document.dispatchEvent(new CustomEvent('tree:star'))}
+  if(t<1)starLit=false;
   if(sa>0){
     const pl=1+.03*Math.sin(t*3),Ro=HW*cw*.2*sa*(1+.25*Math.sin(sa*PI))*pl,Ri=Ro*.43,rt=Math.sin(t*1.2)*.05,xs=.62+.38*Math.abs(Math.cos(rot*.8));
     const sx=cx*cw,sy=TT*chh+chh*.3-Ro*.78,P=[];
@@ -823,6 +829,44 @@ if(reduced)drawStatic();else syncPlayback();
     var m=document.querySelector('meta[property="'+prop+'"]');
     if(m)m.setAttribute('content',content);
   }
+  function reducedMotion(){
+    try{return matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}
+  }
+
+  var revealed=false,revealTimer=0,typingTimer=0;
+  function revealCard(instant){
+    if(revealed)return;
+    revealed=true;
+    clearTimeout(revealTimer);
+    document.body.classList.add('is-revealed');
+    var full=el.wishMsg.textContent||'';
+    if(instant||reducedMotion()){
+      el.wishMsg.textContent=full;
+      document.body.classList.add('is-typed');
+      return;
+    }
+    el.wishMsg.textContent='';
+    var i=0,step=Math.max(1,Math.ceil(full.length/80));
+    var delay=Math.max(10,Math.min(24,1600/Math.max(1,full.length)*step));
+    typingTimer=setInterval(function(){
+      i+=step;
+      el.wishMsg.textContent=full.slice(0,i);
+      if(i>=full.length){
+        clearInterval(typingTimer);typingTimer=0;
+        el.wishMsg.textContent=full;
+        document.body.classList.add('is-typed');
+      }
+    },delay);
+  }
+  function armReveal(){
+    if(revealed)return;
+    if(reducedMotion()){revealCard(true);return}
+    clearTimeout(revealTimer);
+    revealTimer=setTimeout(function(){revealCard(false)},16000);
+  }
+  document.addEventListener('tree:star',function(){
+    if(document.body.classList.contains('is-card'))revealCard(false);
+  });
 
   var el={
     eyebrow:$('eyebrow'),lede:$('lede'),wish:$('wish'),wishTo:$('wishTo'),
@@ -861,6 +905,8 @@ if(reduced)drawStatic();else syncPlayback();
       el.barName.textContent='tree.ascii';
       el.makeOwn.textContent='Make a card';
       el.makeOwn.dataset.reply='';
+      revealed=false;clearTimeout(revealTimer);clearInterval(typingTimer);
+      document.body.classList.remove('is-revealed','is-typed');
       document.title='ASCII Christmas Tree 🎄';
       setMeta('description','A little Christmas card made of text characters — watch a 3D ASCII tree grow, light up and spin in the snow. Send one with your own wish.');
       return;
@@ -877,8 +923,11 @@ if(reduced)drawStatic();else syncPlayback();
     el.eyebrow.textContent='A Christmas card for you';
     el.hint.textContent='Tap the tree any time to watch it again.';
     el.barName.textContent='for-'+(slug(to||'you')||'you')+'.ascii';
-    el.makeOwn.textContent=from?'Send one back':'Make your own card';
+    el.makeOwn.textContent='Send one back';
     el.makeOwn.dataset.reply=from||'';
+    revealed=false;clearTimeout(revealTimer);clearInterval(typingTimer);
+    document.body.classList.remove('is-revealed','is-typed');
+    armReveal();
     if(/^\/c\//.test(location.pathname)){var brand=$('brand');if(brand)brand.href='/'}
     var t=to?'A Christmas card for '+to:'A Christmas card 🎄';
     document.title=t;
