@@ -112,20 +112,16 @@ function cardDataScript(card) {
 
 function metaFor(card) {
   const to = card ? card.to : "";
-  const from = card ? card.from : "";
-  const msg = card ? card.msg : "";
-  const personalized = Boolean(to || msg);
+  const personalized = Boolean(card && (card.to || card.msg));
 
   const title = personalized
     ? to
-      ? `A Christmas wish for ${to} 🎄`
-      : "A Christmas wish 🎄"
+      ? `A Christmas card for ${to}`
+      : "A Christmas card 🎄"
     : "ASCII Christmas Tree 🎄";
 
   const description = personalized
-    ? oneLine(
-        msg || `A little ASCII Christmas tree${from ? `, sent by ${from}` : ""}. Open the card to watch it grow.`,
-      ).slice(0, 200)
+    ? "A little ASCII Christmas tree grows, lights up and spins in the snow. Open the card to read the wish."
     : "A little Christmas card made of text characters — watch a 3D ASCII tree grow, light up and spin in the snow. Send one with your own wish.";
 
   return { title, description, personalized };
@@ -135,6 +131,7 @@ function renderPage(url, card, isCardPath) {
   const { title, description, personalized } = metaFor(card);
   const root = `${url.origin}/`;
   const image = `${url.origin}/og.jpg`;
+  const pageUrl = isCardPath ? url.href : root;
 
   let html = page;
   html = html.replace(/<title>[\s\S]*?<\/title>/, `<title>${esc(title)}</title>`);
@@ -152,7 +149,7 @@ function renderPage(url, card, isCardPath) {
   );
   html = html.replace(
     /<meta property="og:url" content="[^"]*">/,
-    `<meta property="og:url" content="${esc(url.href)}">`,
+    `<meta property="og:url" content="${esc(pageUrl)}">`,
   );
   html = html.replace(
     /<link rel="canonical" href="[^"]*">/,

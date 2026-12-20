@@ -795,9 +795,9 @@ build();requestAnimationFrame(frame);
     el.makeOwn.textContent=from?'Send one back':'Make your own card';
     el.makeOwn.dataset.reply=from||'';
     if(/^\/c\//.test(location.pathname)){var brand=$('brand');if(brand)brand.href='/'}
-    var t=to?'A Christmas wish for '+to+' 🎄':'A Christmas wish 🎄';
+    var t=to?'A Christmas card for '+to:'A Christmas card 🎄';
     document.title=t;
-    var desc=oneLine(text).slice(0,200);
+    var desc='A little ASCII Christmas tree grows, lights up and spins in the snow. Open the card to read the wish.';
     setMeta('description',desc);
     setOg('og:title',t);
     setOg('og:description',desc);
