@@ -276,7 +276,7 @@ html:not(.js) #cv{display:none}
   grid-template-columns:minmax(0,1fr) minmax(0,440px);
 }
 .is-card .eyebrow{margin-bottom:20px}
-.is-card h1{font-size:clamp(2.8rem,5.4vw,4.7rem);margin-bottom:22px}
+.is-card h1{font-size:clamp(2.8rem,5.4vw,4.7rem);margin-bottom:22px;overflow-wrap:anywhere}
 .is-card .wish{max-width:34em;margin:0 0 28px}
 .is-card .wish-to{display:none}
 .is-card .wish blockquote{
@@ -307,6 +307,52 @@ body.is-card::after{
   content:"";position:fixed;inset:14px;border:1px solid rgba(45,86,65,.16);
   pointer-events:none;z-index:5;
 }
+
+/* ---------- open-the-card gate ---------- */
+.gate,.gate-skip{display:none}
+.gate{
+  position:fixed;inset:0;z-index:40;width:100vw;max-width:100vw;height:100%;margin:0;
+  padding:28px 22px calc(88px + env(safe-area-inset-bottom));
+  border:0;border-radius:0;overflow-y:auto;cursor:pointer;appearance:none;
+  background:
+    radial-gradient(800px 600px at 78% 0%,rgba(179,135,63,.15),transparent 70%),
+    radial-gradient(700px 520px at 0% 90%,rgba(45,86,65,.10),transparent 70%),
+    linear-gradient(180deg,#faf5eb 0%,#f6efe2 55%,#f3ebdc 100%);
+  color:var(--ink);font-family:var(--sans);text-align:center;
+  flex-direction:column;align-items:center;justify-content:center;gap:clamp(13px,2.6vh,21px);
+  -webkit-tap-highlight-color:transparent;opacity:1;transition:opacity .5s ease;
+}
+.js .is-card:not(.is-opened) .gate{display:flex}
+.js .is-card:not(.is-opened) .gate-skip{display:inline-flex}
+.is-gate-closing .gate{opacity:0;pointer-events:none}
+.is-gate-closing .gate-skip{opacity:0;pointer-events:none}
+.gate:focus{outline:3px solid var(--focus);outline-offset:-8px}
+.gate-mark{font-size:1.4rem;line-height:1;color:var(--gold)}
+.gate-kicker{font-family:var(--serif);font-style:italic;font-size:1.05rem;line-height:1.4;color:var(--red)}
+.gate-text{
+  width:100%;max-width:min(16em,calc(100vw - 44px));min-width:0;font-family:var(--serif);font-weight:400;
+  font-size:clamp(2.15rem,7vw,3.6rem);line-height:1.08;letter-spacing:-.02em;
+  overflow-wrap:anywhere;
+}
+.gate-open{
+  display:inline-flex;align-items:center;justify-content:center;min-height:48px;margin-top:3px;
+  padding:13px 26px;border-radius:8px;background:var(--red);border:1px solid var(--red);
+  color:#fff8ec;font-size:15px;font-weight:600;line-height:1.2;
+  box-shadow:0 12px 24px -16px rgba(155,58,45,.65);transition:background .15s,border-color .15s;
+}
+.gate:hover .gate-open{background:var(--red-deep);border-color:var(--red-deep)}
+.gate:focus .gate-open{outline:2px solid var(--focus);outline-offset:3px}
+.gate-hint{font-size:13px;line-height:1.6;color:var(--muted)}
+.gate-skip{
+  position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:41;
+  align-items:center;justify-content:center;min-height:44px;margin:0;padding:10px 16px;
+  border:1px solid var(--line-strong);border-radius:8px;background:rgba(255,250,241,.88);
+  color:var(--ink-soft);font-family:var(--sans);font-size:13px;font-weight:500;line-height:1.2;
+  text-decoration:underline;text-underline-offset:4px;text-decoration-color:var(--line-strong);
+  cursor:pointer;transition:background .15s,color .15s,opacity .2s ease;
+}
+.gate-skip:hover{background:var(--card);color:var(--ink)}
+.gate-skip:focus-visible{outline:2px solid var(--focus);outline-offset:3px}
 
 /* ---------- about page ---------- */
 .about{
@@ -413,6 +459,7 @@ body.is-card::after{
   .btn:active{transform:none}
   #replay{display:none}
   #toast{transition:none}
+  .gate,.gate-skip{transition:none}
 }
 html:not(.js) .is-card .actions,html:not(.js) .is-card .hint{display:none}
 
@@ -423,6 +470,15 @@ html:not(.js) .is-card .actions,html:not(.js) .is-card .hint{display:none}
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <div class="bg" aria-hidden="true"></div>
+
+<button class="gate" id="gate" type="button" aria-label="Open card for you" aria-describedby="gateText gateHint">
+  <span class="gate-mark" aria-hidden="true">✦</span>
+  <span class="gate-kicker" aria-hidden="true">A Christmas card</span>
+  <span class="gate-text" id="gateText">A little Christmas card for you.</span>
+  <span class="gate-open" aria-hidden="true">Tap to open</span>
+  <span class="gate-hint" id="gateHint">About 30 seconds.</span>
+</button>
+<button class="gate-skip" id="skipGate" type="button">Skip to message</button>
 
 <header class="top">
   <a class="brand" id="brand" href="./"><span aria-hidden="true">✦</span>ASCII Christmas</a>
@@ -578,6 +634,7 @@ const GOLD=[255,200,80],WIRE=[205,125,75];
 let S=1,W,H,cw,chh,C,R,cx,GY,TT,TB,TH,HW,cells,flk,twk,sparks,bgc,dpr,t0=performance.now(),gl={};
 let NP,PT,PY,PR,PL,PU,PS,sh,zb,win,ov,lights,baubs,rings,cap;
 let raf=0,playing=false,onScreen=true,lastDraw=0,slowFrames=0,lowPower=false,pausedAt=0,forceDraw=false,starLit=false;
+let started=false,built=false,cardMode=false,cardEnded=false;
 const mq=matchMedia('(prefers-reduced-motion: reduce)');let reduced=mq.matches;
 function glow(c){const k=c.join();if(gl[k])return gl[k];const s=document.createElement('canvas');s.width=s.height=64;const g=s.getContext('2d'),r=g.createRadialGradient(32,32,0,32,32,32);r.addColorStop(0,css(c,1));r.addColorStop(.3,css(c,.3));r.addColorStop(1,css(c,0));g.fillStyle=r;g.fillRect(0,0,64,64);return gl[k]=s}
 const hwAt=y=>{const f=(y-TT)/TH,g=f*N-Math.floor(f*N);return HW*(0.07+0.93*f)*(0.6+0.4*Math.pow(g,0.8))};
@@ -625,10 +682,15 @@ function build(){
   for(let x=0;x<C;x++){const s=Math.round(GY+S*(1.3*Math.sin(x*.13/S)+.6*Math.sin(x*.4/S)));
     for(let y=s;y<R;y++){const d=(y-s)/Math.max(1,R-s);b.fillStyle=css([185,215,240],.34-.2*d);put(':.-'[(x*3+y)%3],x,y)}}
   const vg=b.createRadialGradient(W/2,H*.5,H*.2,W/2,H*.5,H*.75);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,0,0,.6)');b.fillStyle=vg;b.fillRect(0,0,W,H);
-  ctx.textAlign='center';ctx.textBaseline='middle';
+  ctx.textAlign='center';ctx.textBaseline='middle';built=true;
 }
 function schedule(){if(playing&&!raf)raf=requestAnimationFrame(frame)}
 function syncPlayback(){
+  if(!started)return;
+  if(cardMode&&cardEnded){
+    if(playing){playing=false;if(raf){cancelAnimationFrame(raf);raf=0}}
+    return;
+  }
   const go=!reduced&&!document.hidden&&onScreen;
   if(go&&!playing){
     if(pausedAt){t0+=performance.now()-pausedAt;pausedAt=0;lastDraw=0}
@@ -638,11 +700,37 @@ function syncPlayback(){
     if(!reduced)pausedAt=performance.now();
   }
 }
+function drawFinished(atEnd){
+  playing=false;if(raf){cancelAnimationFrame(raf);raf=0}
+  t0=performance.now()-(atEnd?T_LOOP*1000:22000);
+  forceDraw=true;lastDraw=0;
+  frame(performance.now());
+}
 function drawStatic(){
   if(!reduced)return;
-  playing=false;if(raf){cancelAnimationFrame(raf);raf=0}
-  t0=performance.now()-22000;
-  forceDraw=true;frame(performance.now());
+  drawFinished();
+}
+function startDemo(){
+  cardMode=false;cardEnded=false;reduced=mq.matches;started=true;
+  if(!built)build();
+  if(raf){cancelAnimationFrame(raf);raf=0}
+  playing=false;t0=performance.now();lastDraw=0;slowFrames=0;pausedAt=0;forceDraw=false;starLit=false;
+  if(reduced)drawStatic();else syncPlayback();
+}
+function startCard(){
+  cardMode=true;cardEnded=false;reduced=mq.matches;started=true;
+  if(!built)build();
+  if(raf){cancelAnimationFrame(raf);raf=0}
+  playing=false;t0=performance.now();lastDraw=0;slowFrames=0;lowPower=false;pausedAt=0;forceDraw=false;starLit=false;
+  if(reduced){cardEnded=true;starLit=true;drawFinished()}
+  else{onScreen=true;syncPlayback();if(io){io.unobserve(cv);io.observe(cv)}}
+}
+function finishCard(){
+  cardMode=true;cardEnded=true;reduced=mq.matches;started=true;
+  if(!built)build();
+  if(raf){cancelAnimationFrame(raf);raf=0}
+  playing=false;pausedAt=0;forceDraw=false;starLit=true;
+  drawFinished();
 }
 function frame(now){
   raf=0;
@@ -653,7 +741,9 @@ function frame(now){
     if(dt<120){slowFrames=Math.max(0,slowFrames+(dt>20?1:-0.5));if(slowFrames>18){lowPower=true;slowFrames=0}}
   }
   lastDraw=now;
-  const t=((now-t0)/1000)%T_LOOP,lit=sm(9,14,t),put=(ch,x,y)=>ctx.fillText(ch,(x+.5)*cw,(y+.5)*chh);
+  const elapsed=now-t0;let t=((elapsed/1000)%T_LOOP);
+  if(cardMode&&started&&elapsed>=T_LOOP*1000){t=T_LOOP;playing=false;cardEnded=true;pausedAt=0}
+  const lit=sm(9,14,t),put=(ch,x,y)=>ctx.fillText(ch,(x+.5)*cw,(y+.5)*chh);
   const rot=OM*t;  // the whole tree turns from the very first frame
   const hs=.04+.96*sm(1.2,6.2,t),ws=.25+.75*sm(.9,3.6,t),capF=.02+.3*(1-sm(1.2,6.5,t));
   ctx.globalCompositeOperation='source-over';ctx.drawImage(bgc,0,0,W,H);
@@ -768,28 +858,34 @@ function frame(now){
   ctx.globalCompositeOperation='lighter';
   for(const [c,a,r,x,y] of glows){ctx.globalAlpha=Math.min(1,a);ctx.drawImage(glow(c),x-r,y-r,r*2,r*2)}
   ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';
-  const fd=Math.min(1,(1-sm(0,.9,t))+sm(25.4,27,t));if(fd>0){ctx.fillStyle=`rgba(5,9,13,${fd})`;ctx.fillRect(0,0,W,H)}
+  const fd=Math.min(1,(1-sm(0,.9,t))+(cardMode?0:sm(25.4,27,t)));if(fd>0){ctx.fillStyle=`rgba(5,9,13,${fd})`;ctx.fillRect(0,0,W,H)}
   forceDraw=false;
   if(playing)schedule();
 }
 function onMotionChange(){
   reduced=mq.matches;
-  if(reduced){drawStatic()}
-  else{slowFrames=0;lowPower=false;lastDraw=0;pausedAt=0;t0=performance.now();syncPlayback()}
+  if(!started)return;
+  if(reduced){if(cardMode)cardEnded=true;drawStatic()}
+  else{cardEnded=false;slowFrames=0;lowPower=false;lastDraw=0;pausedAt=0;t0=performance.now();syncPlayback()}
 }
 if(mq.addEventListener)mq.addEventListener('change',onMotionChange);else if(mq.addListener)mq.addListener(onMotionChange);
-addEventListener('resize',function(){build();if(reduced)drawStatic()});
+addEventListener('resize',function(){
+  if(!started)return;
+  build();
+  if(reduced)drawStatic();else if(cardMode&&cardEnded)drawFinished(true);
+});
 cv.addEventListener('click',function(){
-  if(reduced)return;
-  t0=performance.now();lastDraw=0;
+  if(reduced||!started)return;
+  cardEnded=false;
+  t0=performance.now();lastDraw=0;slowFrames=0;pausedAt=0;
   if(!playing)syncPlayback();
 });
 document.addEventListener('visibilitychange',syncPlayback);
+let io=null;
 if('IntersectionObserver' in window){
-  new IntersectionObserver(function(es){onScreen=es[0].isIntersecting;syncPlayback()},{threshold:.01}).observe(cv);
+  io=new IntersectionObserver(function(es){onScreen=es[0].isIntersecting;syncPlayback()},{threshold:.01});
+  io.observe(cv);
 }
-build();
-if(reduced)drawStatic();else syncPlayback();
 </script>
 <script>
 (function(){
@@ -932,6 +1028,7 @@ if(reduced)drawStatic();else syncPlayback();
       document.body.classList.remove('is-revealed','is-typed');
       document.title='ASCII Christmas Tree 🎄';
       setMeta('description','A little Christmas card made of text characters — watch a 3D ASCII tree grow, light up and spin in the snow. Send one with your own wish.');
+      startDemo();
       return;
     }
     var text=msg||'Merry Christmas — may your day be warm, bright, and full of the people you love.';
@@ -950,7 +1047,6 @@ if(reduced)drawStatic();else syncPlayback();
     el.makeOwn.dataset.reply=from||'';
     revealed=false;clearTimeout(revealTimer);clearInterval(typingTimer);
     document.body.classList.remove('is-revealed','is-typed');
-    armReveal();
     if(/^\/c\//.test(location.pathname)){var brand=$('brand');if(brand)brand.href='/'}
     var t=to?'A Christmas card for '+to:'A Christmas card 🎄';
     document.title=t;
@@ -960,7 +1056,86 @@ if(reduced)drawStatic();else syncPlayback();
     setOg('og:description',desc);
     setMeta('twitter:title',t);
     setMeta('twitter:description',desc);
+    openCardGate(to||'',from||'');
   }
+
+  var gateEl=$('gate'),gateTextEl=$('gateText'),skipGate=$('skipGate');
+  var gateOpened=false,gateFadeTimer=0,gateBg=[];
+  function cleanName(value){
+    return String(value==null?'':value)
+      .replace(/[\u0000-\u001f\u007f-\u009f]/g,' ')
+      .replace(/\s+/g,' ')
+      .trim()
+      .slice(0,40);
+  }
+  function gateLine(to,from){
+    if(to&&from)return 'A card for '+to+', from '+from+'.';
+    if(to)return 'A card for '+to+'.';
+    if(from)return 'A card from '+from+'.';
+    return 'A little Christmas card for you.';
+  }
+  function gateBackground(on){
+    if(!gateBg.length){
+      gateBg=[document.querySelector('.skip'),document.querySelector('.top'),$('main')];
+    }
+    gateBg.forEach(function(node){
+      if(!node)return;
+      if(on){node.setAttribute('inert','');node.setAttribute('aria-hidden','true')}
+      else{node.removeAttribute('inert');node.removeAttribute('aria-hidden')}
+    });
+  }
+  function openCardGate(to,from){
+    to=cleanName(to);from=cleanName(from);
+    gateOpened=false;
+    document.body.classList.remove('is-opened','is-gate-closing');
+    gateTextEl.textContent=gateLine(to,from);
+    gateEl.setAttribute('aria-label','Open card for '+(to||'you'));
+    gateEl.removeAttribute('tabindex');
+    skipGate.removeAttribute('tabindex');
+    gateBackground(true);
+    try{gateEl.focus({preventScroll:true})}catch(e){gateEl.focus()}
+  }
+  function closeGateNow(skipped){
+    clearTimeout(gateFadeTimer);
+    document.body.classList.add('is-opened');
+    document.body.classList.remove('is-gate-closing');
+    gateBackground(false);
+    if(skipped){
+      el.wishMsg.setAttribute('tabindex','-1');
+      try{el.wishMsg.focus()}catch(e){}
+    }else if(!el.h1.hidden){
+      el.h1.setAttribute('tabindex','-1');
+      try{el.h1.focus({preventScroll:true})}catch(e){}
+    }
+  }
+  gateEl.addEventListener('click',function(){
+    if(gateOpened)return;
+    gateOpened=true;
+    gateEl.setAttribute('tabindex','-1');
+    skipGate.setAttribute('tabindex','-1');
+    startCard();
+    armReveal();
+    if(reducedMotion()){
+      closeGateNow(false);
+    }else{
+      document.body.classList.add('is-gate-closing');
+      gateFadeTimer=setTimeout(function(){closeGateNow(false)},500);
+    }
+  });
+  skipGate.addEventListener('click',function(){
+    if(gateOpened)return;
+    gateOpened=true;
+    gateEl.setAttribute('tabindex','-1');
+    skipGate.setAttribute('tabindex','-1');
+    revealCard(true);
+    finishCard();
+    closeGateNow(true);
+  });
+  document.addEventListener('keydown',function(e){
+    if(gateOpened||e.key!=='Tab')return;
+    e.preventDefault();
+    if(document.activeElement===gateEl)skipGate.focus();else gateEl.focus();
+  });
 
   function readCard(){
     var tag=document.getElementById('cardData'),data=null;
