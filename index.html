@@ -270,7 +270,6 @@ html:not(.js) #cv{display:none}
 /* ---------- recipient view: a card, not a landing page ---------- */
 .is-card .top nav{display:none}
 .is-card .create{display:none}
-.is-card.replying .create{display:block}
 .is-card .hero{
   padding-top:clamp(18px,4vw,48px);padding-bottom:clamp(40px,6vw,72px);
   grid-template-columns:minmax(0,1fr) minmax(0,440px);
@@ -283,16 +282,30 @@ html:not(.js) #cv{display:none}
   margin:0 0 16px;font-family:var(--serif);font-size:clamp(1.3rem,1.9vw,1.55rem);
   line-height:1.6;color:var(--ink-soft);white-space:pre-line;overflow-wrap:anywhere;
 }
-.is-card .wish-from{
-  margin:0;font-family:var(--serif);font-style:italic;font-size:1.05rem;color:var(--muted);
-}
-.is-card .wish-from span{color:var(--ink)}
 .js .is-card:not(.is-revealed) .wish,
-.js .is-card:not(.is-revealed) .hint,
-.js .is-card:not(.is-typed) .actions,
-.js .is-card:not(.is-typed) .wish-from{display:none}
+.js .is-card:not(.is-revealed) .hint{display:none}
+.is-card .actions{display:none}
 .is-card .lede{display:none}
 .is-card .hint{color:var(--muted)}
+.card-actions{display:none}
+.is-card.is-ended .card-actions,
+html:not(.js) .is-card .card-actions{
+  display:flex;flex-wrap:wrap;align-items:center;gap:14px 28px;margin:0 0 18px;
+  animation:card-actions-in .5s ease both;
+}
+@keyframes card-actions-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.card-cta{display:flex;flex:1 1 280px;flex-direction:column;align-items:stretch;gap:8px;max-width:420px}
+.card-own{width:100%;min-height:52px;padding:15px 24px;font-size:15px}
+.card-cta-note{margin:0;font-size:13px;line-height:1.5;color:var(--muted)}
+.card-links{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px}
+.card-reply{
+  display:inline-flex;align-items:center;min-height:44px;color:var(--ink-soft);
+  font-size:14px;font-weight:500;line-height:1.35;text-decoration:underline;
+  text-underline-offset:4px;text-decoration-color:var(--line-strong);overflow-wrap:anywhere;
+}
+.card-reply:hover{color:var(--ink);text-decoration-color:var(--ink)}
+.card-reply:focus-visible{outline:2px solid var(--focus);outline-offset:3px;border-radius:4px}
+.card-reply[hidden]{display:none}
 .is-card .bg{
   background:
     radial-gradient(800px 600px at 78% 0%,rgba(179,135,63,.13),transparent 70%),
@@ -444,6 +457,7 @@ body.is-card::after{
   .result-actions{width:100%}
   .result-actions .btn{flex:1}
   .is-card .hero{padding-left:22px;padding-right:22px}
+  .card-cta{flex-basis:100%;max-width:none}
   body.is-card::after{inset:8px}
   .about{padding-left:18px;padding-right:18px}
   .act{grid-template-columns:30px minmax(0,1fr);gap:10px}
@@ -457,11 +471,12 @@ body.is-card::after{
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
   .btn:active{transform:none}
-  #replay{display:none}
+  #replay,#cardReplay{display:none}
   #toast{transition:none}
   .gate,.gate-skip{transition:none}
+  .is-card.is-ended .card-actions{animation:none}
 }
-html:not(.js) .is-card .actions,html:not(.js) .is-card .hint{display:none}
+html:not(.js) .is-card .actions,html:not(.js) .is-card .hint,html:not(.js) .is-card #cardReplay,html:not(.js) .sound-toggle{display:none}
 
 
 .about p em{color:var(--red);font-style:italic}
@@ -496,7 +511,6 @@ html:not(.js) .is-card .actions,html:not(.js) .is-card .hint{display:none}
       <div class="wish" id="wish" hidden>
         <p class="wish-to">Dear <span id="wishTo">you</span>,</p>
         <blockquote id="wishMsg"></blockquote>
-        <p class="wish-from" id="wishFromLine"><span id="wishFrom"></span></p>
       </div>
       <p class="lede" id="lede">A little tree made of text characters, growing slowly in the snow. Watch it for half a minute, or send it to someone with a wish.</p>
       <div class="actions">
@@ -506,6 +520,16 @@ html:not(.js) .is-card .actions,html:not(.js) .is-card .hint{display:none}
           Watch it again
         </button>
         <button class="btn quiet" id="share" type="button">Share this card</button>
+      </div>
+      <div class="card-actions" id="cardActions">
+        <div class="card-cta">
+          <a class="btn primary card-own" id="cardOwn" href="/#create">Make your own card</a>
+          <p class="card-cta-note">Takes a minute. No account.</p>
+        </div>
+        <div class="card-links">
+          <a class="card-reply" id="cardReply" href="/#create" hidden>Send one back to&nbsp;<span id="cardReplyName"></span></a>
+          <button class="btn quiet" id="cardReplay" type="button">Watch again</button>
+        </div>
       </div>
       <p class="hint" id="hint">Tap the tree any time to start it over.</p>
     </div>
@@ -563,18 +587,19 @@ html:not(.js) .is-card .actions,html:not(.js) .is-card .hint{display:none}
           <div class="field">
             <label for="from">From <span class="optional">optional</span></label>
             <input id="from" name="from" maxlength="40" placeholder="Your name" spellcheck="false">
+            <p class="field-note">Shown when your friend opens the card.</p>
           </div>
         </div>
         <fieldset class="style-row">
           <legend class="field-label">Greeting</legend>
           <div class="styles" role="group" aria-label="Greeting style">
-            <button type="button" class="style-chip is-on" aria-pressed="true" data-hi="Dear {name}," data-bye="— {from}">Classic</button>
-            <button type="button" class="style-chip" aria-pressed="false" data-hi="Hey {name}," data-bye="— {from}">Casual</button>
-            <button type="button" class="style-chip" aria-pressed="false" data-hi="Merry Christmas, {name}!" data-bye="With love, {from}">Festive</button>
-            <button type="button" class="style-chip" aria-pressed="false" data-hi="{name}," data-bye="— {from}">Just the name</button>
-            <button type="button" class="style-chip" aria-pressed="false" data-hi="" data-bye="— {from}">No greeting</button>
+            <button type="button" class="style-chip is-on" aria-pressed="true" data-hi="Dear {name},">Classic</button>
+            <button type="button" class="style-chip" aria-pressed="false" data-hi="Hey {name},">Casual</button>
+            <button type="button" class="style-chip" aria-pressed="false" data-hi="Merry Christmas, {name}!">Festive</button>
+            <button type="button" class="style-chip" aria-pressed="false" data-hi="{name},">Just the name</button>
+            <button type="button" class="style-chip" aria-pressed="false" data-hi="">No greeting</button>
           </div>
-          <p class="field-note">“No greeting” starts straight with your wish. Leave From blank to skip the signature.</p>
+          <p class="field-note">“No greeting” starts straight with your wish.</p>
         </fieldset>
         <div class="field">
           <label for="msg">Your wish</label>
@@ -683,6 +708,10 @@ function build(){
     for(let y=s;y<R;y++){const d=(y-s)/Math.max(1,R-s);b.fillStyle=css([185,215,240],.34-.2*d);put(':.-'[(x*3+y)%3],x,y)}}
   const vg=b.createRadialGradient(W/2,H*.5,H*.2,W/2,H*.5,H*.75);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,0,0,.6)');b.fillStyle=vg;b.fillRect(0,0,W,H);
   ctx.textAlign='center';ctx.textBaseline='middle';built=true;
+  window.treeCues={
+    rings:rings.map(function(g){return g.ts}),
+    baubs:baubs.map(function(b){return b.b})
+  };
 }
 function schedule(){if(playing&&!raf)raf=requestAnimationFrame(frame)}
 function syncPlayback(){
@@ -722,7 +751,8 @@ function startCard(){
   if(!built)build();
   if(raf){cancelAnimationFrame(raf);raf=0}
   playing=false;t0=performance.now();lastDraw=0;slowFrames=0;lowPower=false;pausedAt=0;forceDraw=false;starLit=false;
-  if(reduced){cardEnded=true;starLit=true;drawFinished()}
+  document.dispatchEvent(new CustomEvent('tree:start'));
+  if(reduced){cardEnded=true;starLit=true;drawFinished();document.dispatchEvent(new CustomEvent('tree:end'))}
   else{onScreen=true;syncPlayback();if(io){io.unobserve(cv);io.observe(cv)}}
 }
 function finishCard(){
@@ -731,6 +761,7 @@ function finishCard(){
   if(raf){cancelAnimationFrame(raf);raf=0}
   playing=false;pausedAt=0;forceDraw=false;starLit=true;
   drawFinished();
+  document.dispatchEvent(new CustomEvent('tree:end'));
 }
 function frame(now){
   raf=0;
@@ -742,7 +773,9 @@ function frame(now){
   }
   lastDraw=now;
   const elapsed=now-t0;let t=((elapsed/1000)%T_LOOP);
-  if(cardMode&&started&&elapsed>=T_LOOP*1000){t=T_LOOP;playing=false;cardEnded=true;pausedAt=0}
+  if(cardMode&&started&&!cardEnded&&elapsed>=T_LOOP*1000){t=T_LOOP;playing=false;cardEnded=true;pausedAt=0;document.dispatchEvent(new CustomEvent('tree:end'))}
+  window.treeT=t;
+  if(window.treeAudioTick)window.treeAudioTick(t);
   const lit=sm(9,14,t),put=(ch,x,y)=>ctx.fillText(ch,(x+.5)*cw,(y+.5)*chh);
   const rot=OM*t;  // the whole tree turns from the very first frame
   const hs=.04+.96*sm(1.2,6.2,t),ws=.25+.75*sm(.9,3.6,t),capF=.02+.3*(1-sm(1.2,6.5,t));
@@ -865,8 +898,8 @@ function frame(now){
 function onMotionChange(){
   reduced=mq.matches;
   if(!started)return;
-  if(reduced){if(cardMode)cardEnded=true;drawStatic()}
-  else{cardEnded=false;slowFrames=0;lowPower=false;lastDraw=0;pausedAt=0;t0=performance.now();syncPlayback()}
+  if(reduced){if(cardMode){cardEnded=true;document.dispatchEvent(new CustomEvent('tree:end'))}drawStatic()}
+  else{cardEnded=false;document.body.classList.remove('is-ended');slowFrames=0;lowPower=false;lastDraw=0;pausedAt=0;t0=performance.now();syncPlayback()}
 }
 if(mq.addEventListener)mq.addEventListener('change',onMotionChange);else if(mq.addListener)mq.addListener(onMotionChange);
 addEventListener('resize',function(){
@@ -877,8 +910,10 @@ addEventListener('resize',function(){
 cv.addEventListener('click',function(){
   if(reduced||!started)return;
   cardEnded=false;
+  document.body.classList.remove('is-ended');
   t0=performance.now();lastDraw=0;slowFrames=0;pausedAt=0;
   if(!playing)syncPlayback();
+  if(window.treeAudioRestart)window.treeAudioRestart();
 });
 document.addEventListener('visibilitychange',syncPlayback);
 let io=null;
@@ -912,8 +947,7 @@ if('IntersectionObserver' in window){
       .slice(0,max);
   }
   var DEFAULT_HI='Dear {name},';
-  var DEFAULT_BYE='— {from}';
-  var LIMITS={to:80,from:80,msg:240,hi:60,bye:60};
+  var LIMITS={to:80,from:80,msg:240,hi:60};
   function getParam(name){
     var v;
     try{v=new URLSearchParams(location.search).get(name)}catch(e){v=null}
@@ -926,12 +960,6 @@ if('IntersectionObserver' in window){
     hi=hi==null?DEFAULT_HI:hi;
     if(!String(hi).trim())return '';
     return String(hi).replace(/\{name\}/g,to||'you');
-  }
-  function signText(from,bye){
-    bye=bye==null?DEFAULT_BYE:bye;
-    if(!String(bye).trim())return '';
-    if(!from&&String(bye).indexOf('{from}')>=0)return '';
-    return String(bye).replace(/\{from\}/g,from||'').replace(/[ \t]{2,}/g,' ').trim();
   }
   function setMeta(name,content){
     var m=document.querySelector('meta[name="'+name+'"]');
@@ -982,10 +1010,14 @@ if('IntersectionObserver' in window){
 
   var el={
     eyebrow:$('eyebrow'),lede:$('lede'),wish:$('wish'),wishTo:$('wishTo'),
-    wishMsg:$('wishMsg'),wishFromLine:$('wishFromLine'),wishFrom:$('wishFrom'),
+    wishMsg:$('wishMsg'),
     h1:$('pageTitle'),hint:$('hint'),barName:$('barName'),
-    makeOwn:$('makeOwn'),share:$('share'),replay:$('replay')
+    makeOwn:$('makeOwn'),share:$('share'),replay:$('replay'),
+    cardActions:$('cardActions'),cardOwn:$('cardOwn'),cardReply:$('cardReply'),
+    cardReplyName:$('cardReplyName'),cardReplay:$('cardReplay')
   };
+  document.addEventListener('tree:start',function(){document.body.classList.remove('is-ended')});
+  document.addEventListener('tree:end',function(){document.body.classList.add('is-ended')});
 
   function renderGreeting(template,name){
     template=template==null?DEFAULT_HI:template;
@@ -1012,9 +1044,13 @@ if('IntersectionObserver' in window){
     var em=document.createElement('em');em.textContent='Christmas';el.h1.appendChild(em);
   }
 
-  function applyCard(to,from,msg,hi,bye){
-    var has=!!(to||msg);
+  var replyPrefill='';
+  function applyCard(to,from,msg,hi){
+    var compose=location.hash==='#create'&&!msg;
+    var has=!compose&&!!(to||msg);
     document.body.classList.toggle('is-card',has);
+    document.body.classList.remove('is-ended');
+    if(has&&el.share&&el.share.parentNode)el.share.parentNode.removeChild(el.share);
     if(!has){
       renderDefaultGreeting();
       el.wish.hidden=true;
@@ -1023,11 +1059,20 @@ if('IntersectionObserver' in window){
       el.hint.textContent=reducedMotion()?'The finished tree, drawn in text characters.':'Tap the tree any time to start it over.';
       el.barName.textContent='tree.ascii';
       el.makeOwn.textContent='Make a card';
-      el.makeOwn.dataset.reply='';
+      el.cardReply.hidden=true;
+      el.cardReply.removeAttribute('href');
+      el.cardReplyName.textContent='';
+      replyPrefill=compose?cleanName(to):'';
       revealed=false;clearTimeout(revealTimer);clearInterval(typingTimer);
       document.body.classList.remove('is-revealed','is-typed');
-      document.title='A Christmas card made of letters 🎄';
-      setMeta('description','A tree grows in the snow, one letter at a time. Add a few words and send it to someone.');
+      var homeTitle='A Christmas card made of letters 🎄';
+      var homeDesc='A tree grows in the snow, one letter at a time. Add a few words and send it to someone.';
+      document.title=homeTitle;
+      setMeta('description',homeDesc);
+      setOg('og:title',homeTitle);
+      setOg('og:description',homeDesc);
+      setMeta('twitter:title',homeTitle);
+      setMeta('twitter:description',homeDesc);
       startDemo();
       return;
     }
@@ -1037,18 +1082,22 @@ if('IntersectionObserver' in window){
     renderGreeting(hi,to||'');
     el.wishTo.textContent=to||'you';
     el.wishMsg.textContent=text;
-    var sign=signText(from,bye);
-    el.wishFromLine.hidden=!sign;
-    el.wishFrom.textContent=sign;
     el.eyebrow.textContent='A Christmas card for you';
     el.hint.textContent=reducedMotion()?'The finished tree, drawn in text characters.':'Tap the tree any time to watch it again.';
     el.barName.textContent='for-'+(slug(to||'you')||'you')+'.ascii';
-    el.makeOwn.textContent='Send one back';
-    el.makeOwn.dataset.reply=from||'';
     revealed=false;clearTimeout(revealTimer);clearInterval(typingTimer);
     document.body.classList.remove('is-revealed','is-typed');
     if(/^\/c\//.test(location.pathname)){var brand=$('brand');if(brand)brand.href='/'}
     var metaTo=cleanName(to),metaFrom=cleanName(from);
+    if(metaFrom){
+      el.cardReply.hidden=false;
+      el.cardReplyName.textContent=metaFrom;
+      el.cardReply.href='/?to='+encodeURIComponent(metaFrom)+'#create';
+    }else{
+      el.cardReply.hidden=true;
+      el.cardReply.removeAttribute('href');
+      el.cardReplyName.textContent='';
+    }
     var t=metaFrom?metaFrom+' sent you a Christmas card 🎄':'Someone sent you a Christmas card 🎄';
     document.title=t;
     var desc=(!metaTo&&!metaFrom)?'A small Christmas card is waiting for you.':metaTo?'For '+metaTo+'. A tree made of letters, and a few words just for you. Takes about 30 seconds.':'A tree made of letters, and a few words just for you. Takes about 30 seconds.';
@@ -1107,6 +1156,12 @@ if('IntersectionObserver' in window){
     }else if(!el.h1.hidden){
       el.h1.setAttribute('tabindex','-1');
       try{el.h1.focus({preventScroll:true})}catch(e){}
+    }else{
+      var stageCv=$('cv');
+      if(stageCv){
+        stageCv.setAttribute('tabindex','-1');
+        try{stageCv.focus({preventScroll:true})}catch(e){try{stageCv.focus()}catch(err){}}
+      }
     }
   }
   gateEl.addEventListener('click',function(){
@@ -1115,6 +1170,7 @@ if('IntersectionObserver' in window){
     gateEl.setAttribute('tabindex','-1');
     skipGate.setAttribute('tabindex','-1');
     startCard();
+    if(soundOn&&!reducedMotion())Sound.start(0);
     armReveal();
     if(reducedMotion()){
       closeGateNow(false);
@@ -1128,6 +1184,7 @@ if('IntersectionObserver' in window){
     gateOpened=true;
     gateEl.setAttribute('tabindex','-1');
     skipGate.setAttribute('tabindex','-1');
+    Sound.stop(.25);
     revealCard(true);
     finishCard();
     closeGateNow(true);
@@ -1146,24 +1203,22 @@ if('IntersectionObserver' in window){
         to:tidy(data.to,LIMITS.to),
         from:tidy(data.from,LIMITS.from),
         msg:tidy(data.msg,LIMITS.msg),
-        hi:typeof data.hi==='string'?tidy(data.hi,LIMITS.hi):DEFAULT_HI,
-        bye:typeof data.bye==='string'?tidy(data.bye,LIMITS.bye):DEFAULT_BYE
+        hi:typeof data.hi==='string'?tidy(data.hi,LIMITS.hi):DEFAULT_HI
       };
     }
     return {
       to:getParam('to'),
       from:getParam('from'),
       msg:getParam('msg'),
-      hi:hasParam('hi')?getParam('hi'):DEFAULT_HI,
-      bye:hasParam('bye')?getParam('bye'):DEFAULT_BYE
+      hi:hasParam('hi')?getParam('hi'):DEFAULT_HI
     };
   }
 
   var card=readCard();
-  applyCard(card.to,card.from,card.msg,card.hi,card.bye);
+  applyCard(card.to,card.from,card.msg,card.hi);
 
   var form=$('cardForm'),toI=$('to'),fromI=$('from'),msgI=$('msg'),count=$('count');
-  var wording={hi:DEFAULT_HI,bye:DEFAULT_BYE};
+  var wording={hi:DEFAULT_HI};
   var pvTo=$('pvTo');
   var result=$('result'),cardUrl=$('cardUrl'),copyBtn=$('copyCard'),shareBtn=$('shareCard'),openCard=$('openCard');
   var deleteRow=$('deleteRow'),deleteCard=$('deleteCard');
@@ -1177,6 +1232,10 @@ if('IntersectionObserver' in window){
     count.textContent=msg.length+' / 240';
   }
   [toI,fromI,msgI].forEach(function(i){i.addEventListener('input',syncPreview)});
+  if(replyPrefill){
+    toI.value=replyPrefill;
+    replyPrefill='';
+  }
   syncPreview();
 
   Array.prototype.forEach.call(document.querySelectorAll('.wish-idea'),function(chip){
@@ -1196,7 +1255,6 @@ if('IntersectionObserver' in window){
         other.setAttribute('aria-pressed',on?'true':'false');
       });
       wording.hi=chip.getAttribute('data-hi')||'';
-      wording.bye=chip.getAttribute('data-bye')||DEFAULT_BYE;
       syncPreview();
     });
   });
@@ -1213,13 +1271,12 @@ if('IntersectionObserver' in window){
     u.search='';u.hash='';
     return u.toString();
   }
-  function buildUrl(to,from,msg,hi,bye){
+  function buildUrl(to,from,msg,hi){
     var u=new URL(homeUrl());
     if(to)u.searchParams.set('to',to);
     if(from)u.searchParams.set('from',from);
     if(msg)u.searchParams.set('msg',msg);
     if(typeof hi==='string'&&hi!==DEFAULT_HI)u.searchParams.set('hi',hi);
-    if(typeof bye==='string'&&bye!==DEFAULT_BYE)u.searchParams.set('bye',bye);
     return u.toString();
   }
   function apiUrl(){
@@ -1227,11 +1284,11 @@ if('IntersectionObserver' in window){
     if(/^\/c\//.test(location.pathname))return WORKER_BASE+'api/cards';
     return new URL('/api/cards',location.href).toString();
   }
-  function postCard(base,to,from,msg,hi,bye){
+  function postCard(base,to,from,msg,hi){
     return fetch(base,{
       method:'POST',
       headers:{'content-type':'application/json'},
-      body:JSON.stringify({to:to,from:from,msg:msg,hi:hi,bye:bye})
+      body:JSON.stringify({to:to,from:from,msg:msg,hi:hi})
     }).then(function(r){
       if(!r.ok)throw new Error('HTTP '+r.status);
       return r.json();
@@ -1240,11 +1297,11 @@ if('IntersectionObserver' in window){
       return d;
     });
   }
-  function createShortLink(to,from,msg,hi,bye){
+  function createShortLink(to,from,msg,hi){
     var local=apiUrl(),hosted=WORKER_BASE+'api/cards';
-    return postCard(local,to,from,msg,hi,bye).catch(function(err){
+    return postCard(local,to,from,msg,hi).catch(function(err){
       if(local===hosted)throw err;
-      return postCard(hosted,to,from,msg,hi,bye);
+      return postCard(hosted,to,from,msg,hi);
     });
   }
   function currentShareUrl(){
@@ -1292,7 +1349,7 @@ if('IntersectionObserver' in window){
     e.preventDefault();
     if(creating)return;
     var to=toI.value.trim().slice(0,40),from=fromI.value.trim().slice(0,40),msg=msgI.value.trim();
-    var hi=wording.hi,bye=wording.bye;
+    var hi=wording.hi;
     if(!msg){msgI.focus();toast('Write a wish first.');return}
     creating=true;
     var label=submitBtn.textContent;
@@ -1312,10 +1369,10 @@ if('IntersectionObserver' in window){
         toast(ok?'Card created and link copied.':'Card created. Copy the link below.');
       });
     }
-    createShortLink(to,from,msg,hi,bye).then(function(data){
+    createShortLink(to,from,msg,hi).then(function(data){
       done(data.url,data.deleteUrl);
     }).catch(function(){
-      done(buildUrl(to,from,msg,hi,bye));
+      done(buildUrl(to,from,msg,hi));
     }).then(function(){
       creating=false;
       submitBtn.disabled=false;
@@ -1332,60 +1389,243 @@ if('IntersectionObserver' in window){
     var to=toI.value.trim();
     shareLink(cardUrl.value,to?'A Christmas wish for '+to:'A Christmas wish','A little Christmas card made of text characters.');
   });
-  el.share.addEventListener('click',function(){
+  if(el.share)el.share.addEventListener('click',function(){
     shareLink(currentShareUrl(),document.title||'A Christmas wish','A little Christmas card made of text characters.');
   });
-  el.replay.addEventListener('click',function(){
+  function replayTree(){
     var cv=document.getElementById('cv');
     var r=cv.getBoundingClientRect();
     if(r.top<0||r.bottom>innerHeight)cv.scrollIntoView({behavior:'smooth',block:'center'});
     cv.click();
-  });
-
-  var soundBtn=$('sound'),audioCtx=null,soundOn=false;
-  function chime(){
-    if(!soundOn)return;
-    try{
-      if(!audioCtx)audioCtx=new (window.AudioContext||window.webkitAudioContext)();
-      if(audioCtx.state==='suspended')audioCtx.resume();
-      var t=audioCtx.currentTime;
-      [880,1174.7].forEach(function(freq,i){
-        var o=audioCtx.createOscillator(),g=audioCtx.createGain();
-        o.type='sine';o.frequency.value=freq;
-        g.gain.setValueAtTime(0,t+i*.13);
-        g.gain.linearRampToValueAtTime(.055,t+i*.13+.02);
-        g.gain.exponentialRampToValueAtTime(.0001,t+i*.13+1.4);
-        o.connect(g);g.connect(audioCtx.destination);
-        o.start(t+i*.13);o.stop(t+i*.13+1.5);
-      });
-    }catch(e){}
+    if(document.body.classList.contains('is-card')){
+      el.wishMsg.setAttribute('tabindex','-1');
+      setTimeout(function(){
+        try{el.wishMsg.focus({preventScroll:true})}catch(e){try{el.wishMsg.focus()}catch(err){}}
+      },30);
+    }
   }
+  el.replay.addEventListener('click',replayTree);
+  el.cardReplay.addEventListener('click',replayTree);
+
+  var soundBtn=$('sound'),soundOn=false;
+  try{soundOn=localStorage.getItem('merry-christmas-sound')==='on'}catch(e){}
+  function setSoundUi(){
+    soundBtn.setAttribute('aria-pressed',soundOn?'true':'false');
+    soundBtn.setAttribute('aria-label',soundOn?'Sound on. Turn sound off.':'Sound off. Turn sound on.');
+    soundBtn.title=soundOn?'Sound on':'Sound off';
+    soundBtn.textContent=(soundOn?'🔊':'🔇')+' '+(soundOn?'Sound on':'Sound off');
+  }
+  setSoundUi();
+
+  var Sound=(function(){
+    var AC=window.AudioContext||window.webkitAudioContext;
+    var ctx=null,master=null,comp=null,voices=[],events=[],noise=null;
+    var active=false,startT=0,schedUntil=0,lastT=-1,fading=false,closeTimer=0;
+    var PENT=[261.63,293.66,349.23,392,440,523.25,587.33,698.46,783.99,880,1046.5,1174.66,1396.91,1567.98];
+
+    function cl(v,a,b){return v<a?a:v>b?b:v}
+    function ensure(){
+      if(ctx)return ctx;
+      if(!AC)return null;
+      try{
+        ctx=new AC();
+        comp=ctx.createDynamicsCompressor();
+        if(comp.threshold)comp.threshold.value=-18;
+        if(comp.knee)comp.knee.value=18;
+        if(comp.ratio)comp.ratio.value=3;
+        if(comp.attack)comp.attack.value=.008;
+        if(comp.release)comp.release.value=.35;
+        master=ctx.createGain();
+        master.gain.value=.0001;
+        master.connect(comp);
+        comp.connect(ctx.destination);
+      }catch(e){ctx=null;master=null;comp=null;return null}
+      return ctx;
+    }
+    function tone(when,freq,dur,peak,type,pan,cut,glide){
+      if(!ctx)return;
+      try{
+        var o=ctx.createOscillator(),g=ctx.createGain();
+        o.type=type||'sine';
+        o.frequency.setValueAtTime(Math.max(20,freq),when);
+        if(glide)o.frequency.exponentialRampToValueAtTime(Math.max(20,glide),when+dur);
+        g.gain.setValueAtTime(.0001,when);
+        g.gain.exponentialRampToValueAtTime(Math.max(.0002,peak),when+Math.min(.09,dur*.25));
+        g.gain.exponentialRampToValueAtTime(.0001,when+dur);
+        if(cut){
+          var f=ctx.createBiquadFilter();
+          f.type='lowpass';f.frequency.value=cut;
+          o.connect(f);f.connect(g);
+        }else{o.connect(g)}
+        if(pan!=null&&ctx.createStereoPanner){
+          var p=ctx.createStereoPanner();
+          p.pan.value=cl(pan,-1,1);
+          g.connect(p);p.connect(master);
+        }else{g.connect(master)}
+        o.start(when);o.stop(when+dur+.05);
+        voices.push(o);
+        o.onended=function(){var i=voices.indexOf(o);if(i>=0)voices.splice(i,1)};
+      }catch(e){}
+    }
+    function bell(when,freq,dur,peak,pan){
+      tone(when,freq,dur,peak,'sine',pan,dur>2?2400:5200);
+      tone(when,freq*2.01,dur*.55,peak*.3,'sine',pan,7200);
+      tone(when,freq*2.99,dur*.32,peak*.12,'sine',pan,9000);
+    }
+    function air(when,fromT){
+      if(!ctx)return;
+      try{
+        var len=Math.floor(ctx.sampleRate*3),buf=ctx.createBuffer(1,len,ctx.sampleRate),d=buf.getChannelData(0);
+        for(var i=0;i<len;i++)d[i]=(Math.random()*2-1)*.55;
+        var src=ctx.createBufferSource();src.buffer=buf;src.loop=true;
+        var f=ctx.createBiquadFilter();f.type='bandpass';f.frequency.value=1500;f.Q.value=.55;
+        var g=ctx.createGain(),fade=Math.max(.7,5.8-fromT);
+        g.gain.setValueAtTime(.0001,when);
+        g.gain.linearRampToValueAtTime(.032,when+fade);
+        g.gain.setValueAtTime(.032,when+Math.max(fade,13-fromT));
+        g.gain.linearRampToValueAtTime(.0001,when+Math.max(fade+1,16-fromT));
+        src.connect(f);f.connect(g);g.connect(master);
+        src.start(when);src.stop(when+Math.max(fade+2,17-fromT));
+        noise=src;
+      }catch(e){}
+    }
+    function buildEvents(fromT){
+      var ev=[];
+      function add(t,fn){if(t>=fromT-.05)ev.push({t:t,fn:fn})}
+      add(.3,function(w){tone(w,110,3.2,.055,'sine',0,420)});
+      [1.4,2.5,3.6,4.7,5.8].forEach(function(t,i){
+        add(t,function(w){tone(w,[196,220,246.94,293.66,329.63][i],1.6,.045,'triangle',-.5+i*.25,900)});
+      });
+      var cues=window.treeCues||{rings:[5.6,6.75,7.9,9.05,10.2],baubs:[]};
+      (cues.rings||[]).forEach(function(t,i){
+        add(t,function(w){tone(w,420+i*40,1.1,.022,'sine',i%2?-.6:.6,2400,1200+i*120)});
+      });
+      var ping=6;
+      while(ping<13.7){
+        var f=PENT[7+Math.floor(Math.random()*5)];
+        (function(freq){
+          add(ping,function(w){bell(w,freq,.9,.026,Math.random()*1.4-.7)});
+        })(f);
+        ping+=.38+Math.random()*.72;
+      }
+      var last=-9;
+      (cues.baubs||[]).slice().sort(function(a,b){return a-b}).forEach(function(t){
+        if(t-last<.16)t=last+.16;
+        last=t;
+        add(t,function(w){
+          var bf=1500+Math.random()*1100;
+          tone(w,bf,.45,.016,'sine',Math.random()*1.4-.7,9000);
+          tone(w,bf*1.5,.3,.008,'sine',Math.random()*1.4-.7,9000);
+        });
+      });
+      add(14.35,function(w){
+        [392,523.25,659.25,783.99].forEach(function(f,i){bell(w,f,4.5-i*.2,.035,-.45+i*.3)});
+        for(var k=0;k<5;k++)tone(w,1568+k*220,1.6,.008,'sine',Math.random()*1.6-.8,9000);
+      });
+      [16.6,19.1,21.7,24.1].forEach(function(t,i){
+        add(t,function(w){bell(w,PENT[5+i],2.2,.022,i%2?-.35:.35)});
+      });
+      ev.sort(function(a,b){return a.t-b.t});
+      return ev;
+    }
+    function stopVoices(fade){
+      if(!ctx)return;
+      var now=ctx.currentTime;
+      if(noise){try{noise.stop(now+.02)}catch(e){}noise=null}
+      for(var i=voices.length-1;i>=0;i--){try{voices[i].stop(now)}catch(e){}}
+      voices=[];
+      if(master){
+        try{
+          master.gain.cancelScheduledValues(now);
+          master.gain.setValueAtTime(Math.max(.0001,master.gain.value||.0001),now);
+          master.gain.linearRampToValueAtTime(.0001,now+(fade==null?.2:fade));
+        }catch(e){}
+      }
+    }
+    function start(fromT){
+      if(!soundOn||reducedMotion())return;
+      if(!ensure())return;
+      if(closeTimer){clearTimeout(closeTimer);closeTimer=0}
+      try{if(ctx.state==='suspended')ctx.resume()}catch(e){}
+      stopVoices(.08);
+      active=true;startT=fromT||0;schedUntil=startT;lastT=startT;fading=false;
+      events=buildEvents(startT);
+      var now=ctx.currentTime;
+      try{
+        master.gain.cancelScheduledValues(now);
+        master.gain.setValueAtTime(.0001,now);
+        master.gain.linearRampToValueAtTime(.25,now+1.5);
+      }catch(e){}
+      if(startT<6.5)air(now,startT);
+    }
+    function stop(fade){
+      active=false;events=[];lastT=-1;fading=false;
+      stopVoices(fade==null?.2:fade);
+    }
+    function finish(){
+      active=false;events=[];lastT=-1;
+      if(closeTimer)clearTimeout(closeTimer);
+      closeTimer=setTimeout(function(){
+        closeTimer=0;
+        if(active)return;
+        var old=ctx;
+        ctx=null;master=null;comp=null;voices=[];noise=null;
+        try{if(old)old.close()}catch(e){}
+      },1900);
+    }
+    function tick(t){
+      if(!active)return;
+      if(t<lastT-.3){start(0);return}
+      lastT=t;
+      if(!ctx)return;
+      var horizon=t+.16;
+      if(horizon>schedUntil){
+        for(var i=0;i<events.length;i++){
+          var e=events[i];
+          if(e.t>=schedUntil&&e.t<horizon){
+            try{e.fn(ctx.currentTime+Math.max(0,e.t-t))}catch(err){}
+          }
+        }
+        schedUntil=horizon;
+      }
+      if(t>=25.5&&!fading){
+        fading=true;
+        try{
+          var now=ctx.currentTime;
+          master.gain.cancelScheduledValues(now);
+          master.gain.setValueAtTime(.25,now);
+          master.gain.linearRampToValueAtTime(.0001,now+1.5);
+        }catch(e){}
+      }
+      if(t>=26.9&&document.body.classList.contains('is-card'))finish();
+    }
+    function restart(){if(soundOn&&!reducedMotion())start(0)}
+    function suspend(){if(ctx&&ctx.state==='running'){try{ctx.suspend()}catch(e){}}}
+    function resume(){if(ctx&&ctx.state==='suspended'){try{ctx.resume()}catch(e){}}}
+    return {start:start,stop:stop,tick:tick,restart:restart,suspend:suspend,resume:resume};
+  })();
+  window.treeAudioTick=Sound.tick;
+  window.treeAudioRestart=Sound.restart;
+
   soundBtn.addEventListener('click',function(){
     soundOn=!soundOn;
-    soundBtn.setAttribute('aria-pressed',soundOn?'true':'false');
-    soundBtn.textContent=soundOn?'Sound on':'Sound off';
-    if(soundOn){chime();toast('Sound on. A soft chime when the star lights.')}
-    else{toast('Sound off.')}
-  });
-  document.addEventListener('tree:star',chime);
-  el.makeOwn.addEventListener('click',function(e){
-    var reply=el.makeOwn.dataset.reply||'';
-    if(document.body.classList.contains('is-card')){
-      e.preventDefault();
-      document.body.classList.add('replying');
-      if(reply){toI.value=reply.slice(0,40);syncPreview()}
-      setTimeout(function(){
-        var sec=$('create');
-        if(sec&&sec.scrollIntoView)sec.scrollIntoView({behavior:'smooth',block:'start'});
-        (reply?msgI:toI).focus({preventScroll:true});
-      },40);
+    setSoundUi();
+    try{localStorage.setItem('merry-christmas-sound',soundOn?'on':'off')}catch(e){}
+    if(!soundOn){Sound.stop(.2);toast('Sound off.');return}
+    if(reducedMotion()){toast('Sound on. Reduced motion is on, so the card stays quiet.');return}
+    if(document.body.classList.contains('is-card')&&!gateOpened){
+      toast('Sound on. It starts when you open the card.');
       return;
     }
-    if(reply){
-      toI.value=reply.slice(0,40);
-      syncPreview();
-      setTimeout(function(){msgI.focus()},450);
+    if(document.body.classList.contains('is-ended')){
+      toast('Sound on. Watch again to hear it.');
+      return;
     }
+    Sound.start(window.treeT||0);
+    toast('Sound on.');
+  });
+  document.addEventListener('visibilitychange',function(){
+    if(document.hidden)Sound.suspend();else Sound.resume();
   });
 })();
 </script>

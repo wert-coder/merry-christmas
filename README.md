@@ -20,17 +20,32 @@ no app, no cookies.
 - A 27-second loop drawn on a single canvas: the tree grows tier by tier,
   strings its lights, hangs baubles, snaps on a gold star and turns in the
   snow. There is no caption and no video — every frame is text.
-- The recipient's greeting, wish and signature appear when the star lights,
-  typed out beside the tree. Reduced motion shows the finished card at once.
-- Optional soft chime when the star lights. Sound is off by default and
-  synthesized in the browser; no audio files are loaded.
+- Shared cards open behind a short gate naming the recipient and sender. Tapping
+  “Open the card” starts the animation; **Skip to message** jumps straight to
+  the wish.
+- The recipient's greeting and wish appear when the star lights, typed out
+  beside the tree. There is no sign-off line at the end of the card. Reduced
+  motion shows the finished card at once.
+- At the end of the card (or after skipping), the recipient sees **Make your own
+  card** with the note “Takes a minute. No account.”, an optional **Send one
+  back to {From}** link that prefills the To field, and a quieter **Watch
+  again** button. Card pages do not show the Share button.
+- Optional synthesized sound, off by default and remembered in
+  `localStorage` via the 🔊/🔇 toggle. A quiet snow-air bed fades in, low notes
+  rise with the tiers, airy sweeps follow the light strings, sparse pentatonic
+  bell pings and glassy bauble tinks twinkle, and a warm bell chord with a long
+  shimmer rings in the star before calm notes fade out. Everything is generated
+  with the Web Audio API — no audio files are loaded. On shared cards it starts
+  only from the “Open the card” tap; the home demo stays silent until the sound
+  toggle is tapped. Leaving the tab suspends the audio context.
 
 ### The card maker
 
 - Fill in **To**, **From** and a wish, or start from one of five complete
   example wishes and make it your own.
 - Five plain-language greeting styles: Classic, Casual, Festive, Just the name,
-  or No greeting. Leave **From** blank for an unsigned card.
+  or No greeting. **From** is optional and is shown when your friend opens the
+  card and in link previews; there is no signature line on the card itself.
 - A live preview updates as you type, with a 240-character counter.
 - One tap copies the link, opens the native share sheet where available, or
   opens the finished card.
@@ -39,8 +54,9 @@ no app, no cookies.
 
 - Cards are saved in Cloudflare KV under a random 10-character id and shared as
   `/c/<id>`. The URL never contains the names or the message.
-- Link previews use the title **“A Christmas card for {name}”** and a generic
-  description. The wish and signature never appear in metadata.
+- Link previews use the title **“{From} sent you a Christmas card 🎄”** (or
+  **“Someone sent you a Christmas card 🎄”** when From is blank) and a
+  description tailored only with **To**. The wish never appears in metadata.
 - Cards are served with `noindex, nofollow`, `Cache-Control: no-store` and
   `Referrer-Policy: no-referrer`, and expire after one year.
 - Creating a card returns a one-time delete link. Its token stays in the URL
@@ -55,11 +71,14 @@ no app, no cookies.
 
 - The finished tree is shown as a still frame under `prefers-reduced-motion`.
 - With JavaScript off, the card still shows a static ASCII tree and the
-  server-rendered wish and signature.
-- Visible focus rings, 44px touch targets, a labelled canvas, and a politely
-  announced character counter.
+  server-rendered wish.
+- Visible focus rings, 44px touch targets, a labelled canvas, keyboard access
+  to the gate, end-of-card actions and reply link, and a politely announced
+  character counter. The main card actions are at least 48px tall and full
+  width on narrow screens.
 - The tree pauses when the tab is hidden or the canvas is offscreen, and settles
-  to 30 fps after sustained slow frames to save battery.
+  to 30 fps after sustained slow frames to save battery. Audio is suspended
+  while the tab is hidden.
 
 ## Routes
 
@@ -70,16 +89,16 @@ no app, no cookies.
 | `GET /about.html`, `GET /about/` | 301 redirect to `/about` |
 | `GET /c/<id>` | The recipient's card with its saved wish and personalized meta |
 | `GET /c/<id>/delete` | One-time delete confirmation page |
-| `POST /api/cards` | Validates `{to, from, msg, hi, bye}`, stores the card, returns `{id, url, deleteUrl}` |
+| `POST /api/cards` | Validates `{to, from, msg, hi}`, stores the card, returns `{id, url, deleteUrl}` |
 | `POST /api/cards/<id>/delete` | Deletes a card when given the one-time token |
 | `POST /api/hit` | Records an aggregate page view (`home`, `about` or `card`) |
 | `GET /sitemap.xml` | Lists the home and About pages |
 | `GET /robots.txt` | Allows public pages, disallows `/c/` and `/api/`, points at the sitemap |
 | `GET /og.jpg` | 1200×630 social preview image |
 
-Legacy `?to=…&from=…&msg=…` links still work. Optional `hi` and `bye` parameters
-carry custom greeting and sign-off wording, for example
-`hi=Hey+{name},&bye=With+love,+{from}`.
+Legacy `?to=…&from=…&msg=…` links still work. The optional `hi` parameter
+carries custom greeting wording, for example `hi=Hey+{name},`. The old `bye`
+parameter is ignored.
 
 ## Run locally
 
@@ -131,7 +150,7 @@ Analytics Engine dataset can stay as they are, or be changed to your own.
 ## Notes and limits
 
 - **To** and **From** are capped at 40 characters, the wish at 240, and custom
-  greeting or sign-off wording at 60.
+  greeting wording at 60.
 - Card ids use `crypto.getRandomValues`. Cards rest after 365 days.
 - The one-time delete link is shown only when the card is created; it cannot be
   recovered later. Deleting requires JavaScript on the confirmation page.

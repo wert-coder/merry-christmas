@@ -7,7 +7,7 @@ const OG_BYTES = new Uint8Array(ogImage);
 const ID_ALPHABET = "23456789abcdefghjkmnpqrstuvwxyz";
 const ID_LENGTH = 10;
 const CARD_TTL = 60 * 60 * 24 * 365; // one year
-const MAX = { to: 40, from: 40, msg: 240, hi: 60, bye: 60 };
+const MAX = { to: 40, from: 40, msg: 240, hi: 60 };
 
 const BASE_HEADERS = {
   "x-content-type-options": "nosniff",
@@ -146,7 +146,6 @@ async function readCard(env, id) {
       from: normalize(card.from, MAX.from),
       msg: normalize(card.msg, MAX.msg),
       hi: typeof card.hi === "string" ? oneLine(normalize(card.hi, MAX.hi)) : null,
-      bye: typeof card.bye === "string" ? oneLine(normalize(card.bye, MAX.bye)) : null,
     };
   } catch {
     return null;
@@ -166,7 +165,6 @@ function generateId() {
 function cardDataScript(card) {
   const payload = { to: card.to || "", from: card.from || "", msg: card.msg || "" };
   if (typeof card.hi === "string") payload.hi = card.hi;
-  if (typeof card.bye === "string") payload.bye = card.bye;
   const json = JSON.stringify(payload)
     .replace(/</g, "\\u003c")
     .replace(/>/g, "\\u003e")
@@ -234,19 +232,8 @@ function greetingHtml(to, hi) {
   return { html: out, empty: false };
 }
 
-function signText(from, bye) {
-  const template = bye == null ? "— {from}" : bye;
-  if (!String(template).trim()) return "";
-  if (!from && String(template).includes("{from}")) return "";
-  return String(template)
-    .replace(/\{from\}/g, from || "")
-    .replace(/[ \t]{2,}/g, " ")
-    .trim();
-}
-
 function renderCardContent(html, card) {
   const greeting = greetingHtml(card.to, card.hi);
-  const sign = signText(card.from, card.bye);
   const wish = card.msg || "Merry Christmas — may your day be warm, bright, and full of the people you love.";
   html = html.replace("<body>", '<body class="is-card">');
   html = html.replace(
@@ -262,15 +249,11 @@ function renderCardContent(html, card) {
     /<span id="wishTo">you<\/span>/,
     `<span id="wishTo">${esc(card.to || "you")}</span>`,
   );
-  if (sign) {
+  const fromName = metaName(card.from);
+  if (fromName) {
     html = html.replace(
-      /<p class="wish-from" id="wishFromLine"><span id="wishFrom"><\/span><\/p>/,
-      `<p class="wish-from" id="wishFromLine"><span id="wishFrom">${esc(sign)}</span></p>`,
-    );
-  } else {
-    html = html.replace(
-      /<p class="wish-from" id="wishFromLine">/,
-      '<p class="wish-from" id="wishFromLine" hidden>',
+      /<a class="card-reply" id="cardReply" href="\/#create" hidden>Send one back to&nbsp;<span id="cardReplyName"><\/span><\/a>/,
+      `<a class="card-reply" id="cardReply" href="/?to=${encodeURIComponent(fromName)}#create">Send one back to&nbsp;<span id="cardReplyName">${esc(fromName)}</span></a>`,
     );
   }
   html = html.replace(
@@ -286,8 +269,8 @@ function renderCardContent(html, card) {
     `<span id="barName">for-${esc(slug(card.to || "you") || "you")}.ascii</span>`,
   );
   html = html.replace(
-    /<a class="btn primary" id="makeOwn" href="#create">Make a card<\/a>/,
-    '<a class="btn primary" id="makeOwn" href="#create">Send one back</a>',
+    /<button class="btn quiet" id="share" type="button">Share this card<\/button>\s*/,
+    "",
   );
   html = html.replace(
     /<a class="brand" id="brand" href="\.\/">/,
@@ -591,7 +574,6 @@ async function createCard(request, env, url) {
 
   const card = { v: 1, to, from, msg, at: Date.now() };
   if (typeof body.hi === "string") card.hi = oneLine(normalize(body.hi, MAX.hi));
-  if (typeof body.bye === "string") card.bye = oneLine(normalize(body.bye, MAX.bye));
   const deleteToken = randomToken();
   card.dh = await sha256Hex(deleteToken);
   try {
