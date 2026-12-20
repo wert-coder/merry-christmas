@@ -460,7 +460,7 @@ html:not(.js) .is-card .actions,html:not(.js) .is-card .hint{display:none}
           <canvas id="cv" role="img" aria-label="Animated 3D ASCII Christmas tree that grows, spins and lights up, drawn entirely in text characters. Use Watch it again to replay."></canvas>
           <noscript>
             <div class="nojs">
-              <pre class="nojs-tree" aria-label="A static ASCII Christmas tree with a star, lights and baubles">*
+              <pre class="nojs-tree" role="img" aria-label="A static ASCII Christmas tree with a star, lights and baubles">*
 /\
 /___\
 /__*__\
@@ -924,7 +924,7 @@ if(reduced)drawStatic();else syncPlayback();
       el.wish.hidden=true;
       el.lede.hidden=false;
       el.eyebrow.textContent='Christmas 2026';
-      el.hint.textContent='Tap the tree any time to start it over.';
+      el.hint.textContent=reducedMotion()?'The finished tree, drawn in text characters.':'Tap the tree any time to start it over.';
       el.barName.textContent='tree.ascii';
       el.makeOwn.textContent='Make a card';
       el.makeOwn.dataset.reply='';
@@ -944,7 +944,7 @@ if(reduced)drawStatic();else syncPlayback();
     el.wishFromLine.hidden=!sign;
     el.wishFrom.textContent=sign;
     el.eyebrow.textContent='A Christmas card for you';
-    el.hint.textContent='Tap the tree any time to watch it again.';
+    el.hint.textContent=reducedMotion()?'The finished tree, drawn in text characters.':'Tap the tree any time to watch it again.';
     el.barName.textContent='for-'+(slug(to||'you')||'you')+'.ascii';
     el.makeOwn.textContent='Send one back';
     el.makeOwn.dataset.reply=from||'';
