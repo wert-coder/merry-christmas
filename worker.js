@@ -299,20 +299,30 @@ function renderPage(url, card, isCardPath) {
 
 function renderAbout(url) {
   const root = `${url.origin}/`;
+  const canonical = `${url.origin}/about`;
   let html = about;
   html = html.replace(
     /<meta property="og:url" content="[^"]*">/,
-    `<meta property="og:url" content="${esc(url.href)}">`,
+    `<meta property="og:url" content="${esc(canonical)}">`,
   );
   html = html.replace(
     /<link rel="canonical" href="[^"]*">/,
-    `<link rel="canonical" href="${esc(`${url.origin}/about`)}">`,
+    `<link rel="canonical" href="${esc(canonical)}">`,
   );
   html = html.replace(
     /<meta property="og:image" content="[^"]*">/,
     `<meta property="og:image" content="${esc(`${root}og.jpg`)}">`,
   );
   return html;
+}
+
+function sitemap(url) {
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>${esc(`${url.origin}/`)}</loc></url>
+  <url><loc>${esc(`${url.origin}/about`)}</loc></url>
+</urlset>
+`;
 }
 
 function notFoundPage() {
@@ -653,11 +663,21 @@ export default {
         headers: withBase({
           "content-type": "text/html; charset=utf-8",
           "cache-control": personalized ? "no-store" : "public, max-age=300",
+          ...(personalized
+            ? { "x-robots-tag": "noindex, nofollow", "referrer-policy": "no-referrer" }
+            : {}),
         }),
       });
     }
 
-    if (url.pathname === "/about" || url.pathname === "/about.html") {
+    if (url.pathname === "/about.html" || url.pathname === "/about/") {
+      return new Response(null, {
+        status: 301,
+        headers: withBase({ location: `/about${url.search}` }),
+      });
+    }
+
+    if (url.pathname === "/about") {
       if (method !== "GET" && method !== "HEAD") return methodNotAllowed("GET, HEAD");
       return new Response(method === "HEAD" ? null : renderAbout(url), {
         headers: withBase({
@@ -677,9 +697,21 @@ export default {
     }
 
     if (url.pathname === "/robots.txt") {
-      return new Response("User-agent: *\nAllow: /\nDisallow: /c/\nDisallow: /api/\n", {
+      return new Response(
+        `User-agent: *\nAllow: /\nDisallow: /c/\nDisallow: /api/\nSitemap: ${url.origin}/sitemap.xml\n`,
+        {
+          headers: withBase({
+            "content-type": "text/plain; charset=utf-8",
+            "cache-control": "public, max-age=86400",
+          }),
+        },
+      );
+    }
+
+    if (url.pathname === "/sitemap.xml") {
+      return new Response(method === "HEAD" ? null : sitemap(url), {
         headers: withBase({
-          "content-type": "text/plain; charset=utf-8",
+          "content-type": "application/xml; charset=utf-8",
           "cache-control": "public, max-age=86400",
         }),
       });
