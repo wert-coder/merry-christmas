@@ -176,19 +176,36 @@ function cardDataScript(card) {
   return `<script id="cardData" type="application/json">${json}</script>`;
 }
 
+function metaName(value) {
+  return String(value == null ? "" : value)
+    .replace(/[\u0000-\u001f\u007f-\u009f]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, 40);
+}
+
 function metaFor(card) {
-  const to = card ? card.to : "";
-  const personalized = Boolean(card && (card.to || card.msg));
+  const personalized = Boolean(card);
+  if (!personalized) {
+    return {
+      title: "A Christmas card made of letters 🎄",
+      description:
+        "A tree grows in the snow, one letter at a time. Add a few words and send it to someone.",
+      personalized,
+    };
+  }
 
-  const title = personalized
-    ? to
-      ? `A Christmas card for ${to}`
-      : "A Christmas card 🎄"
-    : "ASCII Christmas Tree 🎄";
-
-  const description = personalized
-    ? "A little ASCII Christmas tree grows, lights up and spins in the snow. Open the card to read the wish."
-    : "A little Christmas card made of text characters — watch a 3D ASCII tree grow, light up and spin in the snow. Send one with your own wish.";
+  const to = metaName(card.to);
+  const from = metaName(card.from);
+  const title = from
+    ? `${from} sent you a Christmas card 🎄`
+    : "Someone sent you a Christmas card 🎄";
+  let description = "A tree made of letters, and a few words just for you. Takes about 30 seconds.";
+  if (!to && !from) {
+    description = "A small Christmas card is waiting for you.";
+  } else if (to) {
+    description = `For ${to}. A tree made of letters, and a few words just for you. Takes about 30 seconds.`;
+  }
 
   return { title, description, personalized };
 }
@@ -321,7 +338,7 @@ function renderPage(url, card, isCardPath) {
   );
 
   if (personalized) {
-    html = html.replace("</head>", '<meta name="robots" content="noindex, nofollow">\n</head>');
+    html = html.replace("</head>", '<meta name="robots" content="noindex">\n</head>');
   }
   if (isCardPath && card) {
     html = renderCardContent(html, card);

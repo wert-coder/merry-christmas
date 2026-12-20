@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <script>document.documentElement.classList.add('js')</script>
-<title>ASCII Christmas Tree 🎄</title>
-<meta name="description" content="A little Christmas card made of text characters — watch a 3D ASCII tree grow, light up and spin in the snow. Send one with your own wish.">
-<meta property="og:title" content="ASCII Christmas Tree 🎄">
-<meta property="og:description" content="A little Christmas card made of text characters. Watch it grow, light up and spin — then send one with your own wish.">
+<title>A Christmas card made of letters 🎄</title>
+<meta name="description" content="A tree grows in the snow, one letter at a time. Add a few words and send it to someone.">
+<meta property="og:title" content="A Christmas card made of letters 🎄">
+<meta property="og:description" content="A tree grows in the snow, one letter at a time. Add a few words and send it to someone.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://wert-coder.github.io/merry-christmas/">
 <link rel="canonical" href="https://wert-coder.github.io/merry-christmas/">
@@ -16,8 +16,8 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="An ASCII Christmas tree on a warm paper card beside the words Merry Christmas.">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="ASCII Christmas Tree 🎄">
-<meta name="twitter:description" content="A little Christmas card made of text characters. Watch it grow, light up and spin — then send one with your own wish.">
+<meta name="twitter:title" content="A Christmas card made of letters 🎄">
+<meta name="twitter:description" content="A tree grows in the snow, one letter at a time. Add a few words and send it to someone.">
 <meta name="theme-color" content="#f7f1e5">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><path d='M50 7l11 28 30 3-22 20 6 30-25-16-25 16 6-30-22-20 30-3z' fill='%239b3a2d'/></svg>">
 <style>
@@ -1026,8 +1026,8 @@ if('IntersectionObserver' in window){
       el.makeOwn.dataset.reply='';
       revealed=false;clearTimeout(revealTimer);clearInterval(typingTimer);
       document.body.classList.remove('is-revealed','is-typed');
-      document.title='ASCII Christmas Tree 🎄';
-      setMeta('description','A little Christmas card made of text characters — watch a 3D ASCII tree grow, light up and spin in the snow. Send one with your own wish.');
+      document.title='A Christmas card made of letters 🎄';
+      setMeta('description','A tree grows in the snow, one letter at a time. Add a few words and send it to someone.');
       startDemo();
       return;
     }
@@ -1048,9 +1048,10 @@ if('IntersectionObserver' in window){
     revealed=false;clearTimeout(revealTimer);clearInterval(typingTimer);
     document.body.classList.remove('is-revealed','is-typed');
     if(/^\/c\//.test(location.pathname)){var brand=$('brand');if(brand)brand.href='/'}
-    var t=to?'A Christmas card for '+to:'A Christmas card 🎄';
+    var metaTo=cleanName(to),metaFrom=cleanName(from);
+    var t=metaFrom?metaFrom+' sent you a Christmas card 🎄':'Someone sent you a Christmas card 🎄';
     document.title=t;
-    var desc='A little ASCII Christmas tree grows, lights up and spins in the snow. Open the card to read the wish.';
+    var desc=(!metaTo&&!metaFrom)?'A small Christmas card is waiting for you.':metaTo?'For '+metaTo+'. A tree made of letters, and a few words just for you. Takes about 30 seconds.':'A tree made of letters, and a few words just for you. Takes about 30 seconds.';
     setMeta('description',desc);
     setOg('og:title',t);
     setOg('og:description',desc);
