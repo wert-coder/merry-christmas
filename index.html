@@ -1419,9 +1419,9 @@ if('IntersectionObserver' in window){
 
   var Sound=(function(){
     var AC=window.AudioContext||window.webkitAudioContext;
-    var ctx=null,master=null,comp=null,voices=[],events=[],noise=null;
+    var ctx=null,master=null,comp=null,bus=null,voices=[],events=[];
     var active=false,startT=0,schedUntil=0,lastT=-1,fading=false,closeTimer=0;
-    var PENT=[261.63,293.66,349.23,392,440,523.25,587.33,698.46,783.99,880,1046.5,1174.66,1396.91,1567.98];
+    var LEVEL=.85;
 
     function cl(v,a,b){return v<a?a:v>b?b:v}
     function ensure(){
@@ -1430,108 +1430,151 @@ if('IntersectionObserver' in window){
       try{
         ctx=new AC();
         comp=ctx.createDynamicsCompressor();
-        if(comp.threshold)comp.threshold.value=-18;
-        if(comp.knee)comp.knee.value=18;
-        if(comp.ratio)comp.ratio.value=3;
-        if(comp.attack)comp.attack.value=.008;
-        if(comp.release)comp.release.value=.35;
+        if(comp.threshold)comp.threshold.value=-20;
+        if(comp.knee)comp.knee.value=24;
+        if(comp.ratio)comp.ratio.value=2.5;
+        if(comp.attack)comp.attack.value=.02;
+        if(comp.release)comp.release.value=.5;
         master=ctx.createGain();
         master.gain.value=.0001;
-        master.connect(comp);
-        comp.connect(ctx.destination);
-      }catch(e){ctx=null;master=null;comp=null;return null}
+        var soft=ctx.createBiquadFilter();
+        soft.type='lowpass';soft.frequency.value=5200;
+        bus=ctx.createGain();
+        bus.gain.value=1;
+        var delay=ctx.createDelay(1),fb=ctx.createGain(),dlp=ctx.createBiquadFilter(),wet=ctx.createGain();
+        delay.delayTime.value=.32;
+        fb.gain.value=.2;
+        dlp.type='lowpass';dlp.frequency.value=1800;
+        wet.gain.value=.16;
+        bus.connect(master);
+        bus.connect(delay);
+        delay.connect(dlp);dlp.connect(fb);fb.connect(delay);
+        dlp.connect(wet);wet.connect(master);
+        master.connect(soft);soft.connect(comp);comp.connect(ctx.destination);
+      }catch(e){ctx=null;master=null;comp=null;bus=null;return null}
       return ctx;
     }
-    function tone(when,freq,dur,peak,type,pan,cut,glide){
+    function route(g,pan){
+      if(pan!=null&&ctx.createStereoPanner){
+        var p=ctx.createStereoPanner();
+        p.pan.value=cl(pan,-1,1);
+        g.connect(p);p.connect(bus);
+      }else{g.connect(bus)}
+    }
+    function tone(when,freq,dur,peak,type,pan,cut,attack){
       if(!ctx)return;
       try{
         var o=ctx.createOscillator(),g=ctx.createGain();
         o.type=type||'sine';
         o.frequency.setValueAtTime(Math.max(20,freq),when);
-        if(glide)o.frequency.exponentialRampToValueAtTime(Math.max(20,glide),when+dur);
+        var atk=Math.max(.005,Math.min(attack==null?.02:attack,dur*.5));
         g.gain.setValueAtTime(.0001,when);
-        g.gain.exponentialRampToValueAtTime(Math.max(.0002,peak),when+Math.min(.09,dur*.25));
+        g.gain.linearRampToValueAtTime(Math.max(.0002,peak),when+atk);
         g.gain.exponentialRampToValueAtTime(.0001,when+dur);
         if(cut){
           var f=ctx.createBiquadFilter();
           f.type='lowpass';f.frequency.value=cut;
           o.connect(f);f.connect(g);
         }else{o.connect(g)}
-        if(pan!=null&&ctx.createStereoPanner){
-          var p=ctx.createStereoPanner();
-          p.pan.value=cl(pan,-1,1);
-          g.connect(p);p.connect(master);
-        }else{g.connect(master)}
+        route(g,pan);
         o.start(when);o.stop(when+dur+.05);
         voices.push(o);
         o.onended=function(){var i=voices.indexOf(o);if(i>=0)voices.splice(i,1)};
       }catch(e){}
     }
-    function bell(when,freq,dur,peak,pan){
-      tone(when,freq,dur,peak,'sine',pan,dur>2?2400:5200);
-      tone(when,freq*2.01,dur*.55,peak*.3,'sine',pan,7200);
-      tone(when,freq*2.99,dur*.32,peak*.12,'sine',pan,9000);
-    }
-    function air(when,fromT){
+    function pad(when,freqs,dur,peak,pan){
       if(!ctx)return;
       try{
-        var len=Math.floor(ctx.sampleRate*3),buf=ctx.createBuffer(1,len,ctx.sampleRate),d=buf.getChannelData(0);
-        for(var i=0;i<len;i++)d[i]=(Math.random()*2-1)*.55;
-        var src=ctx.createBufferSource();src.buffer=buf;src.loop=true;
-        var f=ctx.createBiquadFilter();f.type='bandpass';f.frequency.value=1500;f.Q.value=.55;
-        var g=ctx.createGain(),fade=Math.max(.7,5.8-fromT);
-        g.gain.setValueAtTime(.0001,when);
-        g.gain.linearRampToValueAtTime(.032,when+fade);
-        g.gain.setValueAtTime(.032,when+Math.max(fade,13-fromT));
-        g.gain.linearRampToValueAtTime(.0001,when+Math.max(fade+1,16-fromT));
-        src.connect(f);f.connect(g);g.connect(master);
-        src.start(when);src.stop(when+Math.max(fade+2,17-fromT));
-        noise=src;
+        var atk=Math.min(1.6,dur*.35),rel=Math.min(1.9,dur*.4);
+        freqs.forEach(function(freq,i){
+          var o=ctx.createOscillator(),g=ctx.createGain(),f=ctx.createBiquadFilter();
+          o.type=i===0?'sine':'triangle';
+          o.frequency.setValueAtTime(Math.max(20,freq),when);
+          f.type='lowpass';f.frequency.value=850;
+          g.gain.setValueAtTime(.0001,when);
+          g.gain.linearRampToValueAtTime(peak,when+atk);
+          g.gain.setValueAtTime(peak,when+Math.max(atk,dur-rel));
+          g.gain.linearRampToValueAtTime(.0001,when+dur);
+          o.connect(f);f.connect(g);route(g,pan);
+          o.start(when);o.stop(when+dur+.05);
+          voices.push(o);
+          o.onended=function(){var k=voices.indexOf(o);if(k>=0)voices.splice(k,1)};
+        });
       }catch(e){}
+    }
+    function bell(when,freq,dur,peak,pan){
+      tone(when,freq,dur,peak,'sine',pan,3600,.025);
+      tone(when,freq*2,dur*.5,peak*.18,'sine',pan,4200,.025);
+      tone(when,freq*3,dur*.28,peak*.05,'sine',pan,4800,.025);
+    }
+    function harp(when,notes,peak,pan){
+      notes.forEach(function(f,i){tone(when+i*.085,f,1.7,peak,'triangle',pan,2400,.012)});
     }
     function buildEvents(fromT){
       var ev=[];
       function add(t,fn){if(t>=fromT-.05)ev.push({t:t,fn:fn})}
-      add(.3,function(w){tone(w,110,3.2,.055,'sine',0,420)});
+
+      // Warm pads under the whole animation: C, Am, F, G, then C to close.
+      add(.15,function(w){pad(w,[130.81,196,261.63,329.63],6.4,.018,0)});
+      add(5.75,function(w){pad(w,[110,164.81,261.63,329.63],5.6,.017,0)});
+      add(10.55,function(w){pad(w,[130.81,174.61,220,261.63],5.6,.016,0)});
+      add(14.3,function(w){pad(w,[196,246.94,293.66,392],6.6,.016,0)});
+      add(20.4,function(w){pad(w,[130.81,196,261.63,329.63],5.3,.015,0)});
+
+      // The trunk, then a soft note for each tier of the tree.
+      add(.35,function(w){bell(w,130.81,3.4,.032,0)});
       [1.4,2.5,3.6,4.7,5.8].forEach(function(t,i){
-        add(t,function(w){tone(w,[196,220,246.94,293.66,329.63][i],1.6,.045,'triangle',-.5+i*.25,900)});
+        add(t,function(w){bell(w,[261.63,293.66,329.63,392,440][i],2.4,.024,-.4+i*.2)});
       });
-      var cues=window.treeCues||{rings:[5.6,6.75,7.9,9.05,10.2],baubs:[]};
-      (cues.rings||[]).forEach(function(t,i){
-        add(t,function(w){tone(w,420+i*40,1.1,.022,'sine',i%2?-.6:.6,2400,1200+i*120)});
+
+      // Light strings: a quiet harp arpeggio as each string is drawn.
+      var rings=(window.treeCues&&window.treeCues.rings)||[5.6,6.75,7.9,9.05,10.2];
+      var arps=[
+        [220,261.63,329.63],
+        [261.63,329.63,440],
+        [220,261.63,329.63],
+        [261.63,329.63,440],
+        [220,261.63,349.23]
+      ];
+      rings.forEach(function(t,i){
+        var notes=arps[i%arps.length];
+        add(t,function(w){harp(w,notes,.011,i%2?-.3:.3)});
       });
-      var ping=6;
-      while(ping<13.7){
-        var f=PENT[7+Math.floor(Math.random()*5)];
-        (function(freq){
-          add(ping,function(w){bell(w,freq,.9,.026,Math.random()*1.4-.7)});
-        })(f);
-        ping+=.38+Math.random()*.72;
-      }
-      var last=-9;
-      (cues.baubs||[]).slice().sort(function(a,b){return a-b}).forEach(function(t){
-        if(t-last<.16)t=last+.16;
-        last=t;
-        add(t,function(w){
-          var bf=1500+Math.random()*1100;
-          tone(w,bf,.45,.016,'sine',Math.random()*1.4-.7,9000);
-          tone(w,bf*1.5,.3,.008,'sine',Math.random()*1.4-.7,9000);
-        });
+
+      // A sparse music-box melody, all chord tones.
+      [
+        [2.2,523.25,.022,.15],
+        [4.0,659.25,.019,-.2],
+        [6.4,523.25,.02,.25],
+        [8.4,440,.018,-.25],
+        [11.2,698.46,.019,.2],
+        [12.8,880,.015,-.2]
+      ].forEach(function(n){
+        add(n[0],function(w){bell(w,n[1],2.6,n[2],n[3])});
       });
+
+      // The star: one warm bell chord, a long shimmer, and a G pad to resolve.
       add(14.35,function(w){
-        [392,523.25,659.25,783.99].forEach(function(f,i){bell(w,f,4.5-i*.2,.035,-.45+i*.3)});
-        for(var k=0;k<5;k++)tone(w,1568+k*220,1.6,.008,'sine',Math.random()*1.6-.8,9000);
+        [196,246.94,293.66,392].forEach(function(f,i){bell(w,f,5.4-i*.15,.03,-.4+i*.27)});
+        [783.99,987.77,1174.66].forEach(function(f,i){tone(w,f,3.4,.007,'sine',i%2?-.5:.5,4800,.6)});
       });
-      [16.6,19.1,21.7,24.1].forEach(function(t,i){
-        add(t,function(w){bell(w,PENT[5+i],2.2,.022,i%2?-.35:.35)});
+
+      // Calm closing notes, then the master fade.
+      [
+        [16.8,783.99,.018,.2],
+        [19.4,659.25,.016,-.2],
+        [22.0,523.25,.016,.15],
+        [24.3,392,.014,0]
+      ].forEach(function(n){
+        add(n[0],function(w){bell(w,n[1],3,n[2],n[3])});
       });
+
       ev.sort(function(a,b){return a.t-b.t});
       return ev;
     }
     function stopVoices(fade){
       if(!ctx)return;
       var now=ctx.currentTime;
-      if(noise){try{noise.stop(now+.02)}catch(e){}noise=null}
       for(var i=voices.length-1;i>=0;i--){try{voices[i].stop(now)}catch(e){}}
       voices=[];
       if(master){
@@ -1554,9 +1597,8 @@ if('IntersectionObserver' in window){
       try{
         master.gain.cancelScheduledValues(now);
         master.gain.setValueAtTime(.0001,now);
-        master.gain.linearRampToValueAtTime(.25,now+1.5);
+        master.gain.linearRampToValueAtTime(LEVEL,now+1.5);
       }catch(e){}
-      if(startT<6.5)air(now,startT);
     }
     function stop(fade){
       active=false;events=[];lastT=-1;fading=false;
@@ -1569,7 +1611,7 @@ if('IntersectionObserver' in window){
         closeTimer=0;
         if(active)return;
         var old=ctx;
-        ctx=null;master=null;comp=null;voices=[];noise=null;
+        ctx=null;master=null;comp=null;bus=null;voices=[];
         try{if(old)old.close()}catch(e){}
       },1900);
     }
@@ -1593,7 +1635,7 @@ if('IntersectionObserver' in window){
         try{
           var now=ctx.currentTime;
           master.gain.cancelScheduledValues(now);
-          master.gain.setValueAtTime(.25,now);
+          master.gain.setValueAtTime(LEVEL,now);
           master.gain.linearRampToValueAtTime(.0001,now+1.5);
         }catch(e){}
       }

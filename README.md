@@ -31,13 +31,14 @@ no app, no cookies.
   back to {From}** link that prefills the To field, and a quieter **Watch
   again** button. Card pages do not show the Share button.
 - Optional synthesized sound, off by default and remembered in
-  `localStorage` via the 🔊/🔇 toggle. A quiet snow-air bed fades in, low notes
-  rise with the tiers, airy sweeps follow the light strings, sparse pentatonic
-  bell pings and glassy bauble tinks twinkle, and a warm bell chord with a long
-  shimmer rings in the star before calm notes fade out. Everything is generated
-  with the Web Audio API — no audio files are loaded. On shared cards it starts
-  only from the “Open the card” tap; the home demo stays silent until the sound
-  toggle is tapped. Leaving the tab suspends the audio context.
+  `localStorage` via the 🔊/🔇 toggle. Soft chord pads (C–Am–F–G, resolving to
+  C) sit under a music-box melody; a bell note marks the trunk and each tier,
+  quiet harp arpeggios follow the light strings, and a warm bell chord rings in
+  the star
+  before a few closing notes fade out. Everything is generated with the Web
+  Audio API — no audio files are loaded. On shared cards it starts only from
+  the “Open the card” tap; the home demo stays silent until the sound toggle
+  is tapped. Leaving the tab suspends the audio context.
 
 ### The card maker
 
