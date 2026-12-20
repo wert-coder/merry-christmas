@@ -156,6 +156,13 @@ html:not(.js) #cv{display:none}
   display:flex;justify-content:space-between;gap:16px;margin:11px 4px 0;
   font-family:var(--mono);font-size:10.5px;letter-spacing:.02em;color:var(--muted);
 }
+.stage-tools{display:inline-flex;align-items:center;gap:14px}
+.sound-toggle{
+  font:inherit;letter-spacing:inherit;color:var(--muted);background:none;border:0;padding:0;
+  min-height:44px;cursor:pointer;text-decoration:underline;text-underline-offset:3px;
+}
+.sound-toggle:hover{color:var(--ink)}
+.sound-toggle:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 
 .create{
   max-width:var(--maxw);margin:0 auto;
@@ -293,7 +300,7 @@ html:not(.js) #cv{display:none}
     linear-gradient(180deg,#f7f0e3 0%,#f2e9d9 100%);
 }
 .is-card .stage-caption{justify-content:center}
-.is-card .stage-caption span:last-child{display:none}
+.is-card .loop-note{display:none}
 .is-card .stage{box-shadow:none}
 .is-card .frame{box-shadow:0 30px 64px -34px rgba(32,42,36,.55)}
 body.is-card::after{
@@ -472,7 +479,10 @@ html:not(.js) .is-card .actions,html:not(.js) .is-card .hint{display:none}
           </noscript>
         </div>
       </div>
-      <figcaption class="stage-caption"><span id="barName">tree.ascii</span><span>27-second loop</span></figcaption>
+      <figcaption class="stage-caption">
+        <span id="barName">tree.ascii</span>
+        <span class="stage-tools"><span class="loop-note">27-second loop</span><button class="sound-toggle" id="sound" type="button" aria-pressed="false">Sound off</button></span>
+      </figcaption>
     </figure>
   </section>
 
@@ -1155,6 +1165,33 @@ if(reduced)drawStatic();else syncPlayback();
     if(r.top<0||r.bottom>innerHeight)cv.scrollIntoView({behavior:'smooth',block:'center'});
     cv.click();
   });
+
+  var soundBtn=$('sound'),audioCtx=null,soundOn=false;
+  function chime(){
+    if(!soundOn)return;
+    try{
+      if(!audioCtx)audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+      if(audioCtx.state==='suspended')audioCtx.resume();
+      var t=audioCtx.currentTime;
+      [880,1174.7].forEach(function(freq,i){
+        var o=audioCtx.createOscillator(),g=audioCtx.createGain();
+        o.type='sine';o.frequency.value=freq;
+        g.gain.setValueAtTime(0,t+i*.13);
+        g.gain.linearRampToValueAtTime(.055,t+i*.13+.02);
+        g.gain.exponentialRampToValueAtTime(.0001,t+i*.13+1.4);
+        o.connect(g);g.connect(audioCtx.destination);
+        o.start(t+i*.13);o.stop(t+i*.13+1.5);
+      });
+    }catch(e){}
+  }
+  soundBtn.addEventListener('click',function(){
+    soundOn=!soundOn;
+    soundBtn.setAttribute('aria-pressed',soundOn?'true':'false');
+    soundBtn.textContent=soundOn?'Sound on':'Sound off';
+    if(soundOn){chime();toast('Sound on. A soft chime when the star lights.')}
+    else{toast('Sound off.')}
+  });
+  document.addEventListener('tree:star',chime);
   el.makeOwn.addEventListener('click',function(e){
     var reply=el.makeOwn.dataset.reply||'';
     if(document.body.classList.contains('is-card')){
