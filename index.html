@@ -229,6 +229,8 @@ h1 em{font-style:italic;color:var(--red)}
 }
 .result input:focus{border-color:var(--green);box-shadow:0 0 0 3px rgba(45,86,65,.12)}
 .result-actions{display:flex;flex-wrap:wrap;gap:8px}
+.result-foot{margin:14px 0 0;font-size:12.5px;color:var(--muted)}
+.result-foot a{color:var(--red);text-decoration:underline;text-underline-offset:3px}
 .result .btn{padding:10px 14px;font-size:13px}
 .privacy{
   max-width:680px;margin:16px auto 0;font-size:12.5px;line-height:1.65;
@@ -478,18 +480,19 @@ body.is-card::after{
       </form>
     </div>
 
-    <div class="result" id="result" hidden>
+    <div class="result" id="result" aria-label="Your card link" hidden>
       <p class="result-title">Your card is ready.</p>
-      <p class="result-sub">Copy the link and send it to someone you like.</p>
+      <p class="result-sub">Send the link to someone you like. Anyone with the link can open the card.</p>
       <div class="result-row">
         <label class="sr-only" for="cardUrl">Your share link</label>
         <input id="cardUrl" readonly>
         <div class="result-actions">
           <button class="btn primary" id="copyCard" type="button">Copy link</button>
           <button class="btn secondary" id="shareCard" type="button">Share</button>
-          <a class="btn quiet" id="openCard" href="#" target="_blank" rel="noopener">Open</a>
+          <a class="btn secondary" id="openCard" href="#" target="_blank" rel="noopener">Open my card</a>
         </div>
       </div>
+      <p class="result-foot" id="deleteRow" hidden>Changed your mind? <a id="deleteCard" href="#" target="_blank" rel="noopener">Delete this card</a> with your one-time delete link.</p>
     </div>
     <p class="privacy">Your wish is saved behind a short, private link. Only people with the link can open it, and cards rest after a year.</p>
   </section>
@@ -941,9 +944,11 @@ build();requestAnimationFrame(frame);
   }
   function shareLink(url,title,text){
     if(navigator.share){
-      return navigator.share({title:title,text:text,url:url}).catch(function(err){
+      return navigator.share({title:title,text:text,url:url}).then(function(){
+        toast('Shared.');
+      }).catch(function(err){
         if(err&&err.name==='AbortError')return;
-        copyText(url).then(function(ok){if(ok)toast('Link copied. Send it to someone.')});
+        return copyText(url).then(function(ok){toast(ok?'Link copied. Send it to someone.':'Copy the link from the box.')});
       });
     }
     return copyText(url).then(function(ok){toast(ok?'Link copied. Send it to someone.':'Copy the link from the box.')});
