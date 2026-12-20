@@ -127,6 +127,95 @@ function metaFor(card) {
   return { title, description, personalized };
 }
 
+function slug(value) {
+  return oneLine(value)
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 24);
+}
+
+function greetingHtml(to, hi) {
+  const template = hi == null ? "Dear {name}," : hi;
+  if (!String(template).trim()) return { html: "", empty: true };
+  if (!to && template === "Dear {name},") {
+    return { html: 'Merry Christmas, <em>dear you</em>,', empty: false };
+  }
+  const name = to || "you";
+  const parts = String(template).split("{name}");
+  let out = "";
+  for (let i = 0; i < parts.length; i += 1) {
+    if (i > 0) out += `<em>${esc(name)}</em>`;
+    out += esc(parts[i]);
+  }
+  return { html: out, empty: false };
+}
+
+function signText(from, bye) {
+  const template = bye == null ? "— {from}" : bye;
+  if (!String(template).trim()) return "";
+  if (!from && String(template).includes("{from}")) return "";
+  return String(template)
+    .replace(/\{from\}/g, from || "")
+    .replace(/[ \t]{2,}/g, " ")
+    .trim();
+}
+
+function renderCardContent(html, card) {
+  const greeting = greetingHtml(card.to, card.hi);
+  const sign = signText(card.from, card.bye);
+  const wish = card.msg || "Merry Christmas — may your day be warm, bright, and full of the people you love.";
+  html = html.replace("<body>", '<body class="is-card">');
+  html = html.replace(
+    /<span class="t-card" id="cardHello">[\s\S]*?<\/span>/,
+    `<span class="t-card" id="cardHello">${greeting.html}</span>`,
+  );
+  if (greeting.empty) {
+    html = html.replace('<h1 id="pageTitle">', '<h1 id="pageTitle" hidden>');
+  }
+  html = html.replace('<div class="wish" id="wish" hidden>', '<div class="wish" id="wish">');
+  html = html.replace(
+    '<blockquote id="wishMsg"></blockquote>',
+    `<blockquote id="wishMsg">${esc(wish)}</blockquote>`,
+  );
+  html = html.replace(
+    /<span id="wishTo">you<\/span>/,
+    `<span id="wishTo">${esc(card.to || "you")}</span>`,
+  );
+  if (sign) {
+    html = html.replace(
+      /<p class="wish-from" id="wishFromLine"><span id="wishFrom"><\/span><\/p>/,
+      `<p class="wish-from" id="wishFromLine"><span id="wishFrom">${esc(sign)}</span></p>`,
+    );
+  } else {
+    html = html.replace(
+      /<p class="wish-from" id="wishFromLine">/,
+      '<p class="wish-from" id="wishFromLine" hidden>',
+    );
+  }
+  html = html.replace(
+    /<p class="eyebrow" id="eyebrow">Christmas 2026<\/p>/,
+    '<p class="eyebrow" id="eyebrow">A Christmas card for you</p>',
+  );
+  html = html.replace(
+    /<p class="hint" id="hint">[^<]*<\/p>/,
+    '<p class="hint" id="hint">Tap the tree any time to watch it again.</p>',
+  );
+  html = html.replace(
+    /<span id="barName">tree\.ascii<\/span>/,
+    `<span id="barName">for-${esc(slug(card.to || "you") || "you")}.ascii</span>`,
+  );
+  html = html.replace(
+    /<a class="btn primary" id="makeOwn" href="#create">Make a card<\/a>/,
+    '<a class="btn primary" id="makeOwn" href="#create">Send one back</a>',
+  );
+  html = html.replace(
+    /<a class="brand" id="brand" href="\.\/">/,
+    '<a class="brand" id="brand" href="/">',
+  );
+  return html;
+}
+
 function renderPage(url, card, isCardPath) {
   const { title, description, personalized } = metaFor(card);
   const root = `${url.origin}/`;
@@ -172,6 +261,7 @@ function renderPage(url, card, isCardPath) {
     html = html.replace("</head>", '<meta name="robots" content="noindex, nofollow">\n</head>');
   }
   if (isCardPath && card) {
+    html = renderCardContent(html, card);
     html = html.replace("</head>", `${cardDataScript(card)}\n</head>`);
   }
 
