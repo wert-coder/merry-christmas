@@ -34,7 +34,7 @@ function normalize(value, max) {
   if (typeof value !== "string") return "";
   return value
     .replace(/\r\n?/g, "\n")
-    .replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g, " ")
+    .replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f-\u009f]/g, " ")
     .replace(/[ \t]+/g, " ")
     .replace(/\n{3,}/g, "\n\n")
     .trim()
@@ -43,6 +43,35 @@ function normalize(value, max) {
 
 function oneLine(value) {
   return String(value).replace(/\s+/g, " ").trim();
+}
+
+const encoder = new TextEncoder();
+
+async function sha256Hex(text) {
+  const digest = await crypto.subtle.digest("SHA-256", encoder.encode(text));
+  return Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+function timingSafeEqual(a, b) {
+  if (typeof a !== "string" || typeof b !== "string" || a.length !== b.length) return false;
+  let diff = 0;
+  for (let i = 0; i < a.length; i += 1) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return diff === 0;
+}
+
+function randomToken() {
+  const bytes = new Uint8Array(16);
+  crypto.getRandomValues(bytes);
+  return Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+function cardHeaders() {
+  return {
+    "content-type": "text/html; charset=utf-8",
+    "cache-control": "no-store",
+    "x-robots-tag": "noindex, nofollow",
+    "referrer-policy": "no-referrer",
+  };
 }
 
 function withBase(extra) {
@@ -352,9 +381,107 @@ function notFoundPage() {
 </html>`;
 }
 
+function deletePage(id) {
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Delete this card · ASCII Christmas</title>
+<style>
+  :root{color-scheme:light}
+  *{box-sizing:border-box}
+  html,body{min-height:100%}
+  body{
+    margin:0;display:grid;place-items:center;padding:28px;
+    background:linear-gradient(180deg,#faf5eb,#f2e9d9);color:#202a24;
+    font-family:"Avenir Next",Avenir,"Segoe UI",system-ui,-apple-system,sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  main{max-width:460px;width:100%}
+  h1{font-family:"Iowan Old Style",Palatino,Georgia,serif;font-weight:400;font-size:clamp(2rem,6vw,2.7rem);line-height:1.08;letter-spacing:-.02em;margin:0 0 14px}
+  h1 em{font-style:italic;color:#9b3a2d}
+  p{font-size:15px;line-height:1.7;color:#5c665c;margin:0 0 20px}
+  p strong{color:#202a24}
+  .note{min-height:1.7em;margin-bottom:18px}
+  .note.bad{color:#7d2b21}
+  .actions{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center}
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;min-height:44px;
+    padding:12px 19px;border-radius:8px;background:#9b3a2d;color:#fff8ec;
+    font:600 14px/1.2 inherit;border:1px solid #9b3a2d;cursor:pointer;
+  }
+  .btn:hover{background:#7d2b21;border-color:#7d2b21}
+  .btn:disabled{opacity:.6;cursor:default}
+  .quiet{color:#5c665c;font-size:13.5px;text-decoration:underline;text-underline-offset:4px}
+  .quiet:hover{color:#202a24}
+  a:focus-visible,button:focus-visible{outline:2px solid #8a5a16;outline-offset:3px}
+</style>
+</head>
+<body>
+<main>
+  <h1>Delete this <em>card?</em></h1>
+  <p>This removes the wish and the link for good. Anyone who already opened it won't be able to open it again.</p>
+  <p class="note" id="status">This link can only be used once.</p>
+  <div class="actions" id="actions">
+    <button class="btn" id="go" type="button">Delete the card</button>
+    <a class="quiet" href="/">Never mind</a>
+  </div>
+  <div id="done" hidden>
+    <p><strong>The card is gone.</strong></p>
+    <p><a class="quiet" href="/">Make a new card</a></p>
+  </div>
+</main>
+<script>
+(function(){
+  var id=${JSON.stringify(String(id))};
+  var token=location.hash.replace(/^#/,"");
+  var status=document.getElementById("status");
+  var go=document.getElementById("go");
+  var actions=document.getElementById("actions");
+  var done=document.getElementById("done");
+  function say(msg,bad){status.textContent=msg;status.className=bad?"note bad":"note"}
+  if(!/^[a-f0-9]{32}$/.test(token)){say("This delete link is incomplete or has already been used.",true);go.hidden=true;return}
+  go.addEventListener("click",function(){
+    go.disabled=true;say("Deleting…",false);
+    fetch("/api/cards/"+id+"/delete",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({token:token})})
+      .then(function(r){return r.json().then(function(d){return{ok:r.ok,d:d}},function(){return{ok:r.ok,d:{}}})})
+      .then(function(res){
+        if(res.ok){
+          actions.hidden=true;done.hidden=false;say("",false);
+          try{history.replaceState(null,"",location.pathname)}catch(e){}
+        }else{
+          go.disabled=false;say((res.d&&res.d.error)||"That delete link is no longer valid.",true);
+        }
+      })
+      .catch(function(){go.disabled=false;say("Couldn't reach the server. Try again.",true)});
+  });
+})();
+</script>
+</body>
+</html>`;
+}
+
 async function createCard(request, env, url) {
   if (!env.CARDS) {
     return json({ error: "Cards are not configured yet." }, 503);
+  }
+
+  if (env.CREATE_LIMIT) {
+    const key = `create:${request.headers.get("cf-connecting-ip") || "unknown"}`;
+    try {
+      const { success } = await env.CREATE_LIMIT.limit({ key });
+      if (!success) {
+        return json(
+          { error: "That's a lot of cards at once. Wait a minute and try again." },
+          429,
+          { "retry-after": "60" },
+        );
+      }
+    } catch {
+      // If the limiter is unavailable, don't block a card.
+    }
   }
 
   const contentType = request.headers.get("content-type") || "";
@@ -404,13 +531,68 @@ async function createCard(request, env, url) {
   const card = { v: 1, to, from, msg, at: Date.now() };
   if (typeof body.hi === "string") card.hi = oneLine(normalize(body.hi, MAX.hi));
   if (typeof body.bye === "string") card.bye = oneLine(normalize(body.bye, MAX.bye));
+  const deleteToken = randomToken();
+  card.dh = await sha256Hex(deleteToken);
   try {
     await env.CARDS.put(id, JSON.stringify(card), { expirationTtl: CARD_TTL });
   } catch {
     return json({ error: "Couldn't save the card. Try again." }, 500);
   }
 
-  return json({ id, url: `${url.origin}/c/${id}` }, 201);
+  return json(
+    {
+      id,
+      url: `${url.origin}/c/${id}`,
+      deleteUrl: `${url.origin}/c/${id}/delete#${deleteToken}`,
+    },
+    201,
+  );
+}
+
+async function deleteCard(request, env, id) {
+  if (!env.CARDS) {
+    return json({ error: "Cards are not configured yet." }, 503);
+  }
+  const contentType = request.headers.get("content-type") || "";
+  if (!contentType.includes("application/json")) {
+    return json({ error: "Send JSON." }, 415);
+  }
+  let raw;
+  try {
+    raw = await request.text();
+  } catch {
+    return json({ error: "Couldn't read that request." }, 400);
+  }
+  if (raw.length > 1024) {
+    return json({ error: "Invalid request." }, 413);
+  }
+  let body;
+  try {
+    body = JSON.parse(raw);
+  } catch {
+    return json({ error: "Invalid JSON." }, 400);
+  }
+  const token = body && typeof body.token === "string" ? body.token : "";
+  if (!/^[a-f0-9]{32}$/.test(token)) {
+    return json({ error: "That delete link is no longer valid." }, 403);
+  }
+  const key = String(id).toLowerCase();
+  const stored = await env.CARDS.get(key);
+  if (!stored) {
+    return json({ error: "That card has already been deleted or expired." }, 404);
+  }
+  let card;
+  try {
+    card = JSON.parse(stored);
+  } catch {
+    return json({ error: "That card has already been deleted or expired." }, 404);
+  }
+  const hash = await sha256Hex(token);
+  if (!card || !card.dh || !timingSafeEqual(card.dh, hash)) {
+    return json({ error: "That delete link is no longer valid." }, 403);
+  }
+  await env.CARDS.delete(key);
+  return json({ ok: true });
 }
 
 export default {
@@ -419,15 +601,29 @@ export default {
     const method = request.method;
 
     if (method === "OPTIONS") {
-      if (url.pathname === "/api/cards") {
+      if (url.pathname.startsWith("/api/")) {
         return new Response(null, { status: 204, headers: { ...CORS } });
       }
       return new Response(null, { status: 204, headers: { allow: "GET, HEAD, POST, OPTIONS" } });
     }
 
+    const deleteApi = url.pathname.match(/^\/api\/cards\/([a-z0-9]{1,64})\/delete\/?$/i);
+    if (deleteApi) {
+      if (method === "POST") return deleteCard(request, env, deleteApi[1]);
+      return methodNotAllowed("POST, OPTIONS");
+    }
+
     if (url.pathname === "/api/cards") {
       if (method === "POST") return createCard(request, env, url);
       return methodNotAllowed("POST, OPTIONS");
+    }
+
+    const deletePageMatch = url.pathname.match(/^\/c\/([a-z0-9]{1,64})\/delete\/?$/i);
+    if (deletePageMatch) {
+      if (method !== "GET" && method !== "HEAD") return methodNotAllowed("GET, HEAD");
+      return new Response(method === "HEAD" ? null : deletePage(deletePageMatch[1]), {
+        headers: withBase(cardHeaders()),
+      });
     }
 
     const cardMatch = url.pathname.match(/^\/c\/([a-z0-9]{1,64})\/?$/i);
@@ -437,12 +633,12 @@ export default {
       if (!card) {
         return new Response(method === "HEAD" ? null : notFoundPage(), {
           status: 404,
-          headers: withBase({ "content-type": "text/html; charset=utf-8", "cache-control": "no-store" }),
+          headers: withBase(cardHeaders()),
         });
       }
       const { html } = renderPage(url, card, true);
       return new Response(method === "HEAD" ? null : html, {
-        headers: withBase({ "content-type": "text/html; charset=utf-8", "cache-control": "no-store" }),
+        headers: withBase(cardHeaders()),
       });
     }
 

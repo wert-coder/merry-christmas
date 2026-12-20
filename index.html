@@ -787,7 +787,7 @@ if(reduced)drawStatic();else syncPlayback();
     if(s==null)return '';
     return String(s)
       .replace(/\r\n?/g,'\n')
-      .replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g,' ')
+      .replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f-\u009f]/g,' ')
       .replace(/[ \t]+/g,' ')
       .replace(/\n{3,}/g,'\n\n')
       .trim()
@@ -795,7 +795,7 @@ if(reduced)drawStatic();else syncPlayback();
   }
   var DEFAULT_HI='Dear {name},';
   var DEFAULT_BYE='— {from}';
-  var LIMITS={to:80,from:80,msg:600,hi:60,bye:60};
+  var LIMITS={to:80,from:80,msg:240,hi:60,bye:60};
   function getParam(name){
     var v;
     try{v=new URLSearchParams(location.search).get(name)}catch(e){v=null}
@@ -918,6 +918,7 @@ if(reduced)drawStatic();else syncPlayback();
   var wording={hi:DEFAULT_HI,bye:DEFAULT_BYE};
   var pvTo=$('pvTo');
   var result=$('result'),cardUrl=$('cardUrl'),copyBtn=$('copyCard'),shareBtn=$('shareCard'),openCard=$('openCard');
+  var deleteRow=$('deleteRow'),deleteCard=$('deleteCard');
   var submitBtn=$('submitBtn'),creating=false;
 
   function syncPreview(){
@@ -988,7 +989,7 @@ if(reduced)drawStatic();else syncPlayback();
       return r.json();
     }).then(function(d){
       if(!d||typeof d.url!=='string'||!/^https?:\/\//.test(d.url))throw new Error('bad response');
-      return d.url;
+      return d;
     });
   }
   function createShortLink(to,from,msg,hi,bye){
@@ -1049,9 +1050,12 @@ if(reduced)drawStatic();else syncPlayback();
     var label=submitBtn.textContent;
     submitBtn.disabled=true;
     submitBtn.textContent='Wrapping it up…';
-    function done(url){
+    function done(url,deleteUrl){
       cardUrl.value=url;
       openCard.href=url;
+      var hasDelete=typeof deleteUrl==='string'&&/^https?:\/\/[^#]+\/delete#[a-f0-9]{32}$/.test(deleteUrl);
+      deleteRow.hidden=!hasDelete;
+      if(hasDelete)deleteCard.href=deleteUrl;else deleteCard.removeAttribute('href');
       result.hidden=false;
       cardUrl.focus();
       cardUrl.select();
@@ -1060,8 +1064,8 @@ if(reduced)drawStatic();else syncPlayback();
         toast(ok?'Card created and link copied.':'Card created. Copy the link below.');
       });
     }
-    createShortLink(to,from,msg,hi,bye).then(function(url){
-      done(url);
+    createShortLink(to,from,msg,hi,bye).then(function(data){
+      done(data.url,data.deleteUrl);
     }).catch(function(){
       done(buildUrl(to,from,msg,hi,bye));
     }).then(function(){

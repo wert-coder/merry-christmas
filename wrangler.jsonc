@@ -9,6 +9,13 @@
       "id": "d06907f6752a4f1799f331aca68a4805"
     }
   ],
+  "ratelimits": [
+    {
+      "name": "CREATE_LIMIT",
+      "namespace_id": "20261225",
+      "simple": { "limit": 12, "period": 60 }
+    }
+  ],
   "rules": [
     { "type": "Text", "globs": ["**/*.html"], "fallthrough": true },
     { "type": "Data", "globs": ["**/*.jpg"], "fallthrough": true }
