@@ -98,6 +98,43 @@ function methodNotAllowed(allow) {
   });
 }
 
+async function recordHit(request, env) {
+  const contentType = request.headers.get("content-type") || "";
+  if (!contentType.includes("application/json")) {
+    return new Response(null, { status: 415, headers: withBase({}) });
+  }
+  let raw;
+  try {
+    raw = await request.text();
+  } catch {
+    return new Response(null, { status: 400, headers: withBase({}) });
+  }
+  if (raw.length > 256) {
+    return new Response(null, { status: 413, headers: withBase({}) });
+  }
+  let body;
+  try {
+    body = JSON.parse(raw);
+  } catch {
+    return new Response(null, { status: 400, headers: withBase({}) });
+  }
+  const kind = body && body.kind;
+  if (kind !== "home" && kind !== "about" && kind !== "card") {
+    return new Response(null, { status: 400, headers: withBase({}) });
+  }
+  if (env.ANALYTICS) {
+    try {
+      env.ANALYTICS.writeDataPoint({ blobs: [kind], doubles: [1] });
+    } catch {
+      // Counting is best-effort and must never block the page.
+    }
+  }
+  return new Response(null, {
+    status: 204,
+    headers: withBase({ "cache-control": "no-store" }),
+  });
+}
+
 async function readCard(env, id) {
   if (!env.CARDS) return null;
   const raw = await env.CARDS.get(String(id).toLowerCase());
@@ -617,6 +654,11 @@ export default {
     const deleteApi = url.pathname.match(/^\/api\/cards\/([a-z0-9]{1,64})\/delete\/?$/i);
     if (deleteApi) {
       if (method === "POST") return deleteCard(request, env, deleteApi[1]);
+      return methodNotAllowed("POST, OPTIONS");
+    }
+
+    if (url.pathname === "/api/hit") {
+      if (method === "POST") return recordHit(request, env);
       return methodNotAllowed("POST, OPTIONS");
     }
 

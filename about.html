@@ -457,7 +457,7 @@ body.is-card::after{
 
   <section class="about-section">
     <h2>Private by default</h2>
-    <p>A card is saved behind a short, random link. Only someone with the link can open it. There are no accounts, no public feed, and cards rest after a year.</p>
+    <p>A card is saved behind a short, random link. Only someone with the link can open it. There are no accounts, no public feed, and cards rest after a year. Visits are counted in aggregate, without cookies or identifiers.</p>
   </section>
 
   <section class="about-section">
@@ -476,6 +476,14 @@ body.is-card::after{
   <span>Christmas 2026</span>
   <span><a href="./">The card</a> · <a href="https://github.com/wert-coder/merry-christmas" target="_blank" rel="noopener">Source</a></span>
 </footer>
+<script>
+(function(){
+  try{
+    if(navigator.globalPrivacyControl||navigator.doNotTrack==='1'||window.doNotTrack==='1')return;
+    fetch('/api/hit',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({kind:'about'}),keepalive:true}).catch(function(){});
+  }catch(e){}
+})();
+</script>
 </body>
 </html>
 
