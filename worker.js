@@ -325,7 +325,7 @@ function renderPage(url, card, isCardPath) {
   }
   if (isCardPath && card) {
     html = renderCardContent(html, card);
-    html = html.replace("</head>", `${cardDataScript(card)}\n</head>`);
+    html = html.replace('<body class="is-card">', `<body class="is-card">\n${cardDataScript(card)}`);
   }
 
   return { html, personalized };
