@@ -196,12 +196,9 @@ function renderCardContent(html, card) {
   const wish = card.msg || "Merry Christmas — may your day be warm, bright, and full of the people you love.";
   html = html.replace("<body>", '<body class="is-card">');
   html = html.replace(
-    /<span class="t-card" id="cardHello">[\s\S]*?<\/span>/,
-    `<span class="t-card" id="cardHello">${greeting.html}</span>`,
+    /<h1 id="pageTitle">[\s\S]*?<\/h1>/,
+    `<h1 id="pageTitle"${greeting.empty ? " hidden" : ""}>${greeting.html}</h1>`,
   );
-  if (greeting.empty) {
-    html = html.replace('<h1 id="pageTitle">', '<h1 id="pageTitle" hidden>');
-  }
   html = html.replace('<div class="wish" id="wish" hidden>', '<div class="wish" id="wish">');
   html = html.replace(
     '<blockquote id="wishMsg"></blockquote>',

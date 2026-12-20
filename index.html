@@ -261,7 +261,6 @@ html:not(.js) #cv{display:none}
 }
 
 /* ---------- recipient view: a card, not a landing page ---------- */
-.t-card{display:none}
 .is-card .top nav{display:none}
 .is-card .create{display:none}
 .is-card.replying .create{display:block}
@@ -271,8 +270,6 @@ html:not(.js) #cv{display:none}
 }
 .is-card .eyebrow{margin-bottom:20px}
 .is-card h1{font-size:clamp(2.8rem,5.4vw,4.7rem);margin-bottom:22px}
-.is-card .t-default{display:none}
-.is-card .t-card{display:block}
 .is-card .wish{max-width:34em;margin:0 0 28px}
 .is-card .wish-to{display:none}
 .is-card .wish blockquote{
@@ -432,10 +429,7 @@ html:not(.js) .is-card .actions,html:not(.js) .is-card .hint{display:none}
   <section class="hero">
     <div class="copy">
       <p class="eyebrow" id="eyebrow">Christmas 2026</p>
-      <h1 id="pageTitle">
-        <span class="t-default">Merry <em>Christmas</em></span>
-        <span class="t-card" id="cardHello">Dear <em id="helloName">you</em>,</span>
-      </h1>
+      <h1 id="pageTitle">Merry <em>Christmas</em></h1>
       <div class="wish" id="wish" hidden>
         <p class="wish-to">Dear <span id="wishTo">you</span>,</p>
         <blockquote id="wishMsg"></blockquote>
@@ -883,33 +877,40 @@ if(reduced)drawStatic();else syncPlayback();
   var el={
     eyebrow:$('eyebrow'),lede:$('lede'),wish:$('wish'),wishTo:$('wishTo'),
     wishMsg:$('wishMsg'),wishFromLine:$('wishFromLine'),wishFrom:$('wishFrom'),
-    h1:$('pageTitle'),cardHello:$('cardHello'),hint:$('hint'),barName:$('barName'),
+    h1:$('pageTitle'),hint:$('hint'),barName:$('barName'),
     makeOwn:$('makeOwn'),share:$('share'),replay:$('replay')
   };
 
   function renderGreeting(template,name){
-    var wrap=el.cardHello;
-    wrap.textContent='';
     template=template==null?DEFAULT_HI:template;
+    var wrap=el.h1;
+    wrap.textContent='';
     if(!String(template).trim()){el.h1.hidden=true;return}
     el.h1.hidden=false;
+    function addEm(txt){var em=document.createElement('em');em.textContent=txt;wrap.appendChild(em)}
+    if(!name&&template===DEFAULT_HI){
+      wrap.appendChild(document.createTextNode('Merry Christmas, '));
+      addEm('dear you');
+      wrap.appendChild(document.createTextNode(','));
+      return;
+    }
     var parts=String(template).split('{name}');
     for(var i=0;i<parts.length;i++){
-      if(i>0){
-        var em=document.createElement('em');
-        em.textContent=name;
-        if(i===1)em.id='helloName';
-        wrap.appendChild(em);
-      }
+      if(i>0)addEm(name||'you');
       if(parts[i])wrap.appendChild(document.createTextNode(parts[i]));
     }
+  }
+  function renderDefaultGreeting(){
+    el.h1.hidden=false;
+    el.h1.textContent='Merry ';
+    var em=document.createElement('em');em.textContent='Christmas';el.h1.appendChild(em);
   }
 
   function applyCard(to,from,msg,hi,bye){
     var has=!!(to||msg);
     document.body.classList.toggle('is-card',has);
     if(!has){
-      el.h1.hidden=false;
+      renderDefaultGreeting();
       el.wish.hidden=true;
       el.lede.hidden=false;
       el.eyebrow.textContent='Christmas 2026';
@@ -926,7 +927,7 @@ if(reduced)drawStatic();else syncPlayback();
     var text=msg||'Merry Christmas — may your day be warm, bright, and full of the people you love.';
     el.wish.hidden=false;
     el.lede.hidden=true;
-    renderGreeting(hi,to||'you');
+    renderGreeting(hi,to||'');
     el.wishTo.textContent=to||'you';
     el.wishMsg.textContent=text;
     var sign=signText(from,bye);
