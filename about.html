@@ -479,6 +479,7 @@ body.is-card::after{
 <script>
 (function(){
   try{
+    if(location.origin!=='https://merry-christmas.wert-coder.workers.dev')return;
     if(navigator.globalPrivacyControl||navigator.doNotTrack==='1'||window.doNotTrack==='1')return;
     fetch('/api/hit',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({kind:'about'}),keepalive:true}).catch(function(){});
   }catch(e){}

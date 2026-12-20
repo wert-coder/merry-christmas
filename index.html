@@ -1216,6 +1216,7 @@ if(reduced)drawStatic();else syncPlayback();
 <script>
 (function(){
   try{
+    if(location.origin!=='https://merry-christmas.wert-coder.workers.dev')return;
     if(navigator.globalPrivacyControl||navigator.doNotTrack==='1'||window.doNotTrack==='1')return;
     var kind=document.body.classList.contains('is-card')?'card':'home';
     fetch('/api/hit',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({kind:kind}),keepalive:true}).catch(function(){});
