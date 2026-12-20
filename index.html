@@ -516,6 +516,8 @@ const BAUB=[[235,55,65],[235,55,65],[235,55,65],[245,195,75],[235,55,65],[100,15
 const GOLD=[255,200,80],WIRE=[205,125,75];
 let S=1,W,H,cw,chh,C,R,cx,GY,TT,TB,TH,HW,cells,flk,twk,sparks,bgc,dpr,t0=performance.now(),gl={};
 let NP,PT,PY,PR,PL,PU,PS,sh,zb,win,ov,lights,baubs,rings,cap;
+let raf=0,playing=false,onScreen=true,lastDraw=0,slowFrames=0,lowPower=false,pausedAt=0,forceDraw=false;
+const mq=matchMedia('(prefers-reduced-motion: reduce)');let reduced=mq.matches;
 function glow(c){const k=c.join();if(gl[k])return gl[k];const s=document.createElement('canvas');s.width=s.height=64;const g=s.getContext('2d'),r=g.createRadialGradient(32,32,0,32,32,32);r.addColorStop(0,css(c,1));r.addColorStop(.3,css(c,.3));r.addColorStop(1,css(c,0));g.fillStyle=r;g.fillRect(0,0,64,64);return gl[k]=s}
 const hwAt=y=>{const f=(y-TT)/TH,g=f*N-Math.floor(f*N);return HW*(0.07+0.93*f)*(0.6+0.4*Math.pow(g,0.8))};
 const surfR=(th,y)=>hwAt(y)*(1+.045*Math.sin(5*th+y*.3)+.03*Math.sin(9*th-y*.5));
@@ -564,7 +566,32 @@ function build(){
   const vg=b.createRadialGradient(W/2,H*.5,H*.2,W/2,H*.5,H*.75);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,0,0,.6)');b.fillStyle=vg;b.fillRect(0,0,W,H);
   ctx.textAlign='center';ctx.textBaseline='middle';
 }
+function schedule(){if(playing&&!raf)raf=requestAnimationFrame(frame)}
+function syncPlayback(){
+  const go=!reduced&&!document.hidden&&onScreen;
+  if(go&&!playing){
+    if(pausedAt){t0+=performance.now()-pausedAt;pausedAt=0;lastDraw=0}
+    playing=true;schedule();
+  }else if(!go&&playing){
+    playing=false;if(raf){cancelAnimationFrame(raf);raf=0}
+    if(!reduced)pausedAt=performance.now();
+  }
+}
+function drawStatic(){
+  if(!reduced)return;
+  playing=false;if(raf){cancelAnimationFrame(raf);raf=0}
+  t0=performance.now()-22000;
+  forceDraw=true;frame(performance.now());
+}
 function frame(now){
+  raf=0;
+  if(!playing&&!forceDraw)return;
+  if(playing&&lowPower&&lastDraw&&now-lastDraw<30){schedule();return}
+  if(playing&&lastDraw){
+    const dt=now-lastDraw;
+    if(dt<120){slowFrames=Math.max(0,slowFrames+(dt>20?1:-0.5));if(slowFrames>18){lowPower=true;slowFrames=0}}
+  }
+  lastDraw=now;
   const t=((now-t0)/1000)%T_LOOP,lit=sm(9,14,t),put=(ch,x,y)=>ctx.fillText(ch,(x+.5)*cw,(y+.5)*chh);
   const rot=OM*t;  // the whole tree turns from the very first frame
   const hs=.04+.96*sm(1.2,6.2,t),ws=.25+.75*sm(.9,3.6,t),capF=.02+.3*(1-sm(1.2,6.5,t));
@@ -679,10 +706,27 @@ function frame(now){
   for(const [c,a,r,x,y] of glows){ctx.globalAlpha=Math.min(1,a);ctx.drawImage(glow(c),x-r,y-r,r*2,r*2)}
   ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';
   const fd=Math.min(1,(1-sm(0,.9,t))+sm(25.4,27,t));if(fd>0){ctx.fillStyle=`rgba(5,9,13,${fd})`;ctx.fillRect(0,0,W,H)}
-  requestAnimationFrame(frame);
+  forceDraw=false;
+  if(playing)schedule();
 }
-addEventListener('resize',build);cv.addEventListener('click',()=>{t0=performance.now()});
-build();requestAnimationFrame(frame);
+function onMotionChange(){
+  reduced=mq.matches;
+  if(reduced){drawStatic()}
+  else{slowFrames=0;lowPower=false;lastDraw=0;pausedAt=0;t0=performance.now();syncPlayback()}
+}
+if(mq.addEventListener)mq.addEventListener('change',onMotionChange);else if(mq.addListener)mq.addListener(onMotionChange);
+addEventListener('resize',function(){build();if(reduced)drawStatic()});
+cv.addEventListener('click',function(){
+  if(reduced)return;
+  t0=performance.now();lastDraw=0;
+  if(!playing)syncPlayback();
+});
+document.addEventListener('visibilitychange',syncPlayback);
+if('IntersectionObserver' in window){
+  new IntersectionObserver(function(es){onScreen=es[0].isIntersecting;syncPlayback()},{threshold:.01}).observe(cv);
+}
+build();
+if(reduced)drawStatic();else syncPlayback();
 </script>
 <script>
 (function(){
